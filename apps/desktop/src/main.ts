@@ -4,8 +4,9 @@ import { assertSeparateDshHome, resolveDshHome } from '@deepseek-ai/dsh-home-pat
 import { installFileActions } from './file-actions.ts'
 import type { ProductEventMap, ProductEvent } from '@deepseek-ai/dsh-client-product-analytics/types'
 import { WINDOWS_TITLEBAR_HEIGHT, usesCustomCaption } from './windows-layout.ts'
+import { existsSync } from 'node:fs'
 import { access, readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   app,
@@ -76,7 +77,31 @@ import { DesktopAboutRouting } from './about-routing.ts'
 import { parseDesktopSessionItems } from './session-menu.ts'
 import { desktopRuntimeResources, type DesktopRuntimeResources } from './runtime-resources.ts'
 
-let focusPrimaryWindow = (): void => {}
+/**
+ * Private portable build: when a packaged Windows launch finds `data/dsh-home`
+ * beside the application directory (or in its parent, since the executable
+ * sits in `app/`), keep Harness and Electron user data on that drive. Explicit
+ * environment values and `--user-data-dir` still win.
+ */
+function applyPortableDataRoot(): void {
+  if (process.platform !== 'win32' || !app.isPackaged) return
+  const executableDirectory = dirname(process.execPath)
+  const root = [executableDirectory, dirname(executableDirectory)]
+    .find(candidate => existsSync(join(candidate, 'data', 'dsh-home')))
+  if (root === undefined) return
+  const data = join(root, 'data')
+  if (process.env.DSH_UNCENSORED_HOME === undefined || process.env.DSH_UNCENSORED_HOME.trim() === '') {
+    process.env.DSH_UNCENSORED_HOME = join(data, 'dsh-home')
+  }
+  if (process.env.DSH_AGENTS_HOME === undefined || process.env.DSH_AGENTS_HOME.trim() === '') {
+    process.env.DSH_AGENTS_HOME = join(data, 'agents')
+  }
+  if (!process.argv.some(argument => argument.startsWith('--user-data-dir'))) {
+    app.setPath('userData', join(data, 'electron-user-data'))
+  }
+}
+
+let focusPrimaryWindow = (_secondLaunch?: boolean): void => {}
 let stopForRecovery = async (): Promise<void> => { await stopOperationReports() }
 let shuttingDown = false
 // The packaged manifest carries a scoped package name, which Windows cannot use
@@ -85,6 +110,7 @@ let shuttingDown = false
 // official one instead of failing to create `%APPDATA%\@scope/name`.
 app.setName('DeepSeek Harness Uncensored')
 if (process.platform === 'linux') app.setDesktopName('deepseek-harness-uncensored.desktop')
+applyPortableDataRoot()
 // The Host starts from the Desktop profile directory and needs the shell's absolute home.
 const harnessHome = resolveDshHome(undefined, { DSH_UNCENSORED_HOME: process.env.DSH_UNCENSORED_HOME })
 process.env.DSH_UNCENSORED_HOME = harnessHome
