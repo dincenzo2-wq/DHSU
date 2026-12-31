@@ -55,6 +55,12 @@ export class IframePresentation implements BrowserPresentation {
     this.render()
   }
 
+  /** @returns the frame's window proxy; reading its document still requires same-origin. */
+  contentWindow(): Window | undefined {
+    try { return this.element?.contentWindow ?? undefined }
+    catch { return undefined }
+  }
+
   /** Remove the owned DOM and retained presentation data. */
   dispose(): void {
     this.element?.remove()

@@ -11,7 +11,7 @@ import { BrowserTitle } from '../src/client/browser/view/BrowserTitle.tsx'
 import type { BrowserInjected } from '../src/client/browser/BrowserController.ts'
 import { BROWSER_ID, BROWSER_KIND } from '../src/client/definition.tsx'
 import { apply, inject } from '../src/client/index.ts'
-import { en, ja, zh, es, fr, de, ru, pt } from '../src/client/locales.ts'
+import { en, ja, zh, es, fr, de, ru, pt, vi as viDict } from '../src/client/locales.ts'
 import { createBrowserStore } from '../src/client/browser/store.ts'
 import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import type { DesktopBrowserBridge, DesktopBrowserLeaseId, DesktopBrowserProxy } from '../src/types.ts'
@@ -87,7 +87,12 @@ describe('ui-sidebar-browser apply', () => {
     const acquire = vi.fn<DesktopBrowserBridge['acquire']>().mockImplementation(async () => ({
       lease: `proxy-lease-${++lease}` as DesktopBrowserLeaseId, partition: 'fixture-partition',
     }))
-    const bridge: DesktopBrowserBridge = { proxyRouting: true, acquire, release: vi.fn(async () => {}), onOpenRequested: () => () => {} }
+    const bridge: DesktopBrowserBridge = {
+      proxyRouting: true, acquire, release: vi.fn(async () => {}), onOpenRequested: () => () => {},
+      selection: vi.fn(async () => undefined), armElementPick: vi.fn(async () => {}),
+      pickResult: vi.fn(async () => undefined), pickHover: vi.fn(async () => undefined),
+      disarmElementPick: vi.fn(async () => {}),
+    }
     vi.stubGlobal('dshDesktop', { protocolVersion: 1, browser: bridge })
     const h = await boot('windows', 'desktop', proxy)
     const face = h.registered.find(entry => entry.name === 'sidebar.right.pane.tab')!.inject as
@@ -126,6 +131,11 @@ describe('ui-sidebar-browser apply', () => {
       acquire,
       release: vi.fn(async () => {}),
       onOpenRequested: vi.fn(() => () => {}),
+      selection: vi.fn(async () => undefined),
+      armElementPick: vi.fn(async () => {}),
+      pickResult: vi.fn(async () => undefined),
+      pickHover: vi.fn(async () => undefined),
+      disarmElementPick: vi.fn(async () => {}),
     }
     vi.stubGlobal('dshDesktop', { protocolVersion, browser: bridge })
     const h = await boot()
@@ -175,7 +185,7 @@ describe('ui-sidebar-browser apply', () => {
     expect(definition?.title('sidebar://browser')).toBe('type.label')
     expect(definition?.guide?.map(entry => [entry.order, entry.title(), entry.description?.()]))
       .toEqual([[30, 'guide.title', 'guide.description']])
-    expect(dictionaries.get('sidebarBrowser')).toEqual({ zh, en, ja, es, fr, de, ru, pt })
+    expect(dictionaries.get('sidebarBrowser')).toEqual({ zh, en, ja, es, fr, de, ru, pt, vi: viDict })
     expect(dictionaries.get('sidebarBrowser')).toMatchObject({
       zh: { 'guide.description': '浏览网页' },
       en: { 'guide.description': 'Browse web pages' },

@@ -83,6 +83,11 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
     'workspace/environment-not-found': { readonly environmentId: EnvironmentId }
     /** The resource list is empty, repeats a directory, or names a new entry that is not an existing directory. */
     'workspace/environment-resources-invalid': { readonly resources: readonly EnvironmentResource[] }
+    /**
+     * The instruction file changed on disk since the caller read it, so a write
+     * carrying the stale read stamp was refused without writing anything.
+     */
+    'workspace/instructions-conflict': { readonly path: string }
     /** The verb needs an interaction the composed backend does not serve. */
     'directory-picker/unavailable': { readonly capability: string }
     /** The target is not fully qualified, or the backend cannot list it. */
@@ -109,6 +114,56 @@ export interface WorkspaceCreateValue {
 export interface WorkspaceRenameRequest {
   readonly workspaceId: WorkspaceId
   readonly title: string
+}
+
+/** One instruction file as the Host holds it now: the global harness-home file or a Workspace root file. */
+export interface InstructionsFileView {
+  /** Absolute path of the file, whether it exists or not. */
+  readonly path: string
+  /** Whether the file exists on the Host now. */
+  readonly exists: boolean
+  /** Complete file content; empty while the file is missing. */
+  readonly content: string
+  /** Size of the file on disk in bytes; zero while missing. */
+  readonly bytes: number
+  /** ISO-8601 modification instant, or undefined while the file is missing; the write concurrency stamp. */
+  readonly updatedAt?: string
+}
+
+/** Instruction files asked for: the global file always, plus one Workspace's root file when named. */
+export interface InstructionsReadRequest {
+  /** Workspace whose root instruction file is also read; omitted reads only the global file. */
+  readonly workspaceId?: WorkspaceId
+}
+
+/** Both instruction files of one read, in the order the agent loads them. */
+export interface InstructionsReadValue {
+  /** The harness-home (`$DSH_HOME/AGENTS.md`) instruction file. */
+  readonly global: InstructionsFileView
+  /** The Workspace root instruction file, when the request named a Workspace. */
+  readonly workspace?: InstructionsFileView
+  /** Main folder of the named Workspace, whose root holds the workspace file. */
+  readonly workspacePath?: string
+  /** Whether the Workspace main folder carries a `.git` marker, which instruction discovery needs as project root. */
+  readonly workspaceIsGitRoot?: boolean
+}
+
+/** Replacement content for one instruction file. */
+export interface InstructionsWriteRequest {
+  /** Workspace whose root file is written; omitted writes the global file. */
+  readonly workspaceId?: WorkspaceId
+  /** Complete new file content. Blank content removes the file instead of writing it empty. */
+  readonly content: string
+  /**
+   * The `updatedAt` stamp the caller read before editing ('' when the file was missing).
+   * A mismatch refuses the write as `workspace/instructions-conflict`; omitted skips the check.
+   */
+  readonly expectedUpdatedAt?: string
+}
+
+/** The instruction file after a write (or its removal). */
+export interface InstructionsWriteValue {
+  readonly file: InstructionsFileView
 }
 
 /** Workspace mutation returning the complete changed row. */

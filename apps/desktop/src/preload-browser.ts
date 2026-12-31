@@ -20,6 +20,11 @@ export function createDesktopBrowserBridge(): DesktopBrowserBridge {
     proxyRouting: true,
     acquire: (workspace, proxy) => ipcRenderer.invoke(DESKTOP_IPC.browserAcquire, workspace, proxy) as ReturnType<DesktopBrowserBridge['acquire']>,
     release: lease => ipcRenderer.invoke(DESKTOP_IPC.browserRelease, lease) as Promise<void>,
+    selection: lease => ipcRenderer.invoke(DESKTOP_IPC.browserSelection, lease) as ReturnType<DesktopBrowserBridge['selection']>,
+    armElementPick: lease => ipcRenderer.invoke(DESKTOP_IPC.browserArmPick, lease) as ReturnType<DesktopBrowserBridge['armElementPick']>,
+    pickResult: lease => ipcRenderer.invoke(DESKTOP_IPC.browserPickResult, lease) as ReturnType<DesktopBrowserBridge['pickResult']>,
+    pickHover: lease => ipcRenderer.invoke(DESKTOP_IPC.browserPickHover, lease) as ReturnType<DesktopBrowserBridge['pickHover']>,
+    disarmElementPick: lease => ipcRenderer.invoke(DESKTOP_IPC.browserDisarmPick, lease) as ReturnType<DesktopBrowserBridge['disarmElementPick']>,
     onOpenRequested(lease, listener) {
       let callbacks = listeners.get(lease)
       if (callbacks === undefined) { callbacks = new Set(); listeners.set(lease, callbacks) }

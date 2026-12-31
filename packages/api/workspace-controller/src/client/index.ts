@@ -20,6 +20,7 @@ export { WorkspaceArchiveError, WorkspaceCommandError, WorkspaceController, Work
 export type { EnvironmentSource, IWorkspaces, UnavailableDirectorySource, WorkspaceSource } from './service.ts'
 export type {
   DirectoryResource, EnvironmentId, EnvironmentResource, EnvironmentView,
+  InstructionsFileView, InstructionsReadValue, InstructionsWriteValue,
   SessionActivity, SessionActivityItem, SessionActivityKind, SessionActivityKindMap,
   WorkspaceId, WorkspaceView,
 } from '../types.ts'

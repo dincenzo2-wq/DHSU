@@ -51,6 +51,7 @@ import {
   type WorkspaceActionRequest, type SessionIdInjected, type WorkspaceBrowserInjected, type WorkspacePickerInjected,
 } from './contract/slots.ts'
 import { EditProjectDialog } from './EditProjectDialog.tsx'
+import { RulesSettingsSection } from './RulesEditor.tsx'
 import { createWorkspaceShortcutControls, installWorkspaceShortcuts } from './shortcuts.ts'
 import { UiWorkspaceService } from './navigation.ts'
 import { createWorkspaceViewStore } from './stores.ts'
@@ -354,7 +355,20 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
       // A blank Session stays in the folder it was created in, so the New Session page moves to the main folder.
       uiWorkspace.realignBlank(workspaceId)
     },
+    readInstructions: workspaceId => workspaces.readInstructions(workspaceId),
+    writeInstructions: input => workspaces.writeInstructions(input),
   })
+  ctx.slots.inject('settings.section', () => ctx.slots.register({
+    name: 'settings.section',
+    id: 'rules',
+    order: 30,
+    label: () => ctx.locale.bind(NS)('rules.nav'),
+    locale: NS,
+    inject: () => ({
+      readInstructions: (workspaceId?: WorkspaceId) => workspaces.readInstructions(workspaceId),
+      writeInstructions: (input: Parameters<typeof workspaces.writeInstructions>[0]) => workspaces.writeInstructions(input),
+    }),
+  }, RulesSettingsSection))
   ctx.slots.inject('contextMenu.icon', function* () {
     for (const [key, Icon] of Object.entries({
       'workspace.rename': IconEditOutlineRegular, 'workspace.delete': IconTrashOutlineRegular,

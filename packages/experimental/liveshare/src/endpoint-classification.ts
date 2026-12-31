@@ -208,6 +208,8 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'workspace/checkResources': 'owner-only', // owner asks which directories of a list exist on the Host
   'workspace/archiveAllSessions': 'owner-only', // owner archives a Workspace's Sessions
   'workspace/create': 'owner-only', // owner creates a Workspace
+  'workspace/getInstructions': 'owner-only', // owner reads instruction files by absolute path
+  'workspace/setInstructions': 'owner-only', // owner writes instruction files by absolute path
   'workspace/delete': 'owner-only', // owner deletes a Workspace
   'workspace/initializeDefault': 'owner-only', // owner initializes the default Workspace
   'workspace/insertBefore': 'owner-only', // owner reorders Workspaces

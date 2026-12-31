@@ -15,6 +15,10 @@ import type {
   EnvironmentResourcesCheckValue,
   EnvironmentUpdateRequest,
   WorkspaceEnvironmentValue,
+  InstructionsReadRequest,
+  InstructionsReadValue,
+  InstructionsWriteRequest,
+  InstructionsWriteValue,
   WorkspaceArchiveSessionRequest,
   WorkspaceArchiveValue,
   WorkspaceArchiveAllSessionsRequest,
@@ -156,6 +160,27 @@ export class WorkspaceController extends TypertRemoteService {
   @Remote('checkResources')
   checkResources(request: EnvironmentResourcesCheckRequest): Promise<EnvironmentResourcesCheckValue> {
     return this.commands.checkResources(request)
+  }
+
+  /**
+   * Read the global instruction file and, when named, one Workspace's root file.
+   * @param request - optional Workspace whose root file joins the global one.
+   * @returns both files in agent load order.
+   */
+  @Remote('getInstructions')
+  getInstructions(request: InstructionsReadRequest): Promise<InstructionsReadValue> {
+    return this.commands.readInstructions(request)
+  }
+
+  /**
+   * Replace one instruction file, or remove it when the content is blank. A stale read
+   * stamp is refused as `workspace/instructions-conflict` without writing.
+   * @param request - target file, complete new content, and the read stamp to check.
+   * @returns the file after the write (or after its removal).
+   */
+  @Remote('setInstructions')
+  setInstructions(request: InstructionsWriteRequest): Promise<InstructionsWriteValue> {
+    return this.commands.writeInstructions(request)
   }
 
   /**

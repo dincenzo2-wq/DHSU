@@ -5,7 +5,9 @@ import { HarnessError } from '@deepseek-ai/dsh-error'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { RemoteFailure } from '@deepseek-ai/dsh-typert-protocol'
 import type { EnvironmentId, EnvironmentResource, WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
-import type { EnvironmentView, WorkspaceView } from '../types.ts'
+import type {
+  EnvironmentView, InstructionsFileView, InstructionsReadValue, WorkspaceView,
+} from '../types.ts'
 import type { ClientWorkspaceModel, WorkspaceSnapshot } from './model.ts'
 
 /** Structured create failure for callers that distinguish Host business errors. */
@@ -120,6 +122,26 @@ export interface IWorkspaces {
    */
   checkResources(resources: readonly EnvironmentResource[]): Promise<boolean>
   /**
+   * Read the global instruction file and, when named, one Workspace's root file, in agent load order.
+   * @param workspaceId - Workspace whose root file is also read; omitted reads only the global file.
+   * @returns both files with their paths, sizes, and read stamps.
+   * @throws {WorkspaceCommandError} when the Host refuses.
+   */
+  readInstructions(workspaceId?: WorkspaceId): Promise<InstructionsReadValue>
+  /**
+   * Replace one instruction file, or remove it when the content is blank.
+   * @param input - target (omitted Workspace writes the global file), complete new content,
+   * and the `updatedAt` stamp from the read it replaces ('' when the file was missing).
+   * @returns the file after the write (or after its removal).
+   * @throws {WorkspaceCommandError} when the Host refuses; `rpcError.code` is
+   * `workspace/instructions-conflict` when the file changed since the read.
+   */
+  writeInstructions(input: {
+    readonly workspaceId?: WorkspaceId
+    readonly content: string
+    readonly expectedUpdatedAt?: string
+  }): Promise<InstructionsFileView>
+  /**
    * Initialize or reuse the default Workspace.
    * @param signal - caller lifetime.
    * @returns the prepared Workspace, or undefined when first-use initialization is ineligible; rejects on preparation failure.
@@ -226,6 +248,26 @@ export class WorkspaceController extends Service implements IWorkspaces {
 
   async checkResources(resources: readonly EnvironmentResource[]): Promise<boolean> {
     return (await this.model.checkResources({ resources })).ok
+  }
+
+  async readInstructions(workspaceId?: WorkspaceId): Promise<InstructionsReadValue> {
+    const result = await this.model.getInstructions(workspaceId === undefined ? {} : { workspaceId })
+    if (!result.ok) throw commandError('instructions read', result.error)
+    return result.value
+  }
+
+  async writeInstructions(input: {
+    readonly workspaceId?: WorkspaceId
+    readonly content: string
+    readonly expectedUpdatedAt?: string
+  }): Promise<InstructionsFileView> {
+    const result = await this.model.setInstructions({
+      ...input.workspaceId === undefined ? {} : { workspaceId: input.workspaceId },
+      content: input.content,
+      ...input.expectedUpdatedAt === undefined ? {} : { expectedUpdatedAt: input.expectedUpdatedAt },
+    })
+    if (!result.ok) throw commandError('instructions write', result.error)
+    return result.value.file
   }
 
   async initializeDefault(signal?: AbortSignal): Promise<WorkspaceView | undefined> {

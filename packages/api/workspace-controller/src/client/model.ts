@@ -11,6 +11,10 @@ import type {
   EnvironmentUpdateRequest,
   WorkspaceEnvironmentValue,
   EnvironmentView,
+  InstructionsReadRequest,
+  InstructionsReadValue,
+  InstructionsWriteRequest,
+  InstructionsWriteValue,
   WorkspaceArchiveSessionRequest,
   WorkspaceArchiveValue,
   WorkspaceArchiveAllSessionsRequest,
@@ -151,6 +155,24 @@ export class ClientWorkspaceModel implements WorkspaceFollowSink {
    * @param input - resources to check.
    * @returns generated Remote result; a failure leaves the recorded state as it was.
    */
+  /**
+   * Read the global instruction file and, when named, one Workspace's root file.
+   * @param input - optional Workspace whose root file joins the global one.
+   * @returns generated Remote result.
+   */
+  async getInstructions(input: InstructionsReadRequest): Promise<RemoteResult<InstructionsReadValue>> {
+    return this.remote.getInstructions(input)
+  }
+
+  /**
+   * Replace one instruction file, or remove it when the content is blank.
+   * @param input - target file, complete new content, and the read stamp to check.
+   * @returns generated Remote result.
+   */
+  async setInstructions(input: InstructionsWriteRequest): Promise<RemoteResult<InstructionsWriteValue>> {
+    return this.remote.setInstructions(input)
+  }
+
   async checkResources(input: EnvironmentResourcesCheckRequest): Promise<RemoteResult<EnvironmentResourcesCheckValue>> {
     const seq = ++this.directoryCheckSeq
     const result = await this.remote.checkResources(input)

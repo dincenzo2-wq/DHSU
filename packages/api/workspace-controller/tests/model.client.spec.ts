@@ -5,6 +5,8 @@ import {
 import type {
   EnvironmentId,
   EnvironmentResourcesCheckRequest,
+  InstructionsReadValue,
+  InstructionsWriteValue,
   EnvironmentResourcesCheckValue,
   EnvironmentUpdateRequest,
   WorkspaceEnvironmentValue,
@@ -160,6 +162,22 @@ class FakeWorkspaceRemote implements WorkspaceRemote {
   checkResources(request: EnvironmentResourcesCheckRequest): Promise<RemoteResult<EnvironmentResourcesCheckValue>> {
     this.record('checkResources', request)
     return this.onCheckResources(request)
+  }
+
+  getInstructions(request: { readonly workspaceId?: WorkspaceId }): Promise<RemoteResult<InstructionsReadValue>> {
+    this.record('getInstructions', request)
+    const empty = { path: '/AGENTS.md', exists: false, content: '', bytes: 0 }
+    return Promise.resolve(remoteOk(request.workspaceId === undefined ? { global: empty } : { global: empty, workspace: empty }))
+  }
+
+  setInstructions(request: {
+    readonly workspaceId?: WorkspaceId
+    readonly content: string
+  }): Promise<RemoteResult<InstructionsWriteValue>> {
+    this.record('setInstructions', request)
+    const exists = request.content.trim() !== ''
+    const file = { path: '/AGENTS.md', exists, content: exists ? request.content : '', bytes: request.content.length }
+    return Promise.resolve(remoteOk({ file }))
   }
 
   delete(request: WorkspaceDeleteRequest): Promise<RemoteResult<WorkspaceDeleteValue>> {

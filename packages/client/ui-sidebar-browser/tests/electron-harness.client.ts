@@ -20,6 +20,11 @@ export function electronFixture(initial?: BrowserTabState,
       opens.add(listener)
       return () => { opens.delete(listener) }
     }),
+    selection: vi.fn(async (_lease: DesktopBrowserLeaseId) => undefined),
+    armElementPick: vi.fn(async (_lease: DesktopBrowserLeaseId) => {}),
+    pickResult: vi.fn(async (_lease: DesktopBrowserLeaseId) => undefined),
+    pickHover: vi.fn(async (_lease: DesktopBrowserLeaseId) => undefined),
+    disarmElementPick: vi.fn(async (_lease: DesktopBrowserLeaseId) => {}),
   } satisfies DesktopBrowserBridge
   const workspace = vi.fn(async (_signal: AbortSignal) => 'cwd:/workspace')
   const persist = vi.fn()

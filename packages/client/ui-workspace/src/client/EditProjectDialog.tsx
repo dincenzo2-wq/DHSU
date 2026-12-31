@@ -17,6 +17,7 @@ import type {
 import { workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
 import { abbreviateHomePath, pathPartsOf } from '@deepseek-ai/dsh-util-workspace-path'
 import type { DirectoryFlowOwnerProps, EditProjectDialogProps } from './contract/slots.ts'
+import { RulesEditor } from './RulesEditor.tsx'
 import css from './EditProjectDialog.module.css'
 
 const ROOT = /^(?:[/\\]|[A-Za-z]:[/\\])$/
@@ -153,7 +154,7 @@ type ProjectFormProps = EditProjectDialogProps & {
 /** The name field and the folder list of one Workspace, with the save that writes what changed. */
 function ProjectForm({
   open, project, useEnvironments, useHostInfo, useDirectoryFlow, useUnavailableDirectories, useRemoteAccess, renderSlot,
-  saveProject, settleEditProject, checkFolders, t,
+  saveProject, settleEditProject, checkFolders, readInstructions, writeInstructions, t,
 }: ProjectFormProps) {
   const savedResources = useEnvironments(list => list.find(row => row.environmentId === project.defaultEnvironmentId)?.resources)
   const home = useHostInfo(info => info.home)
@@ -175,6 +176,8 @@ function ProjectForm({
   const [editedFolders, setEditedFolders] = useState<readonly EnvironmentResource[] | null>(null)
   const folders = editedFolders ?? listedFolders
   const [flowOpen, setFlowOpen] = useState(false)
+  const [showRules, setShowRules] = useState(false)
+  const openRules = useCallback((): void => { setShowRules(true) }, [])
   // An occupant that unloads mid-interaction leaves nobody to cancel: an open flow over an empty hole withdraws.
   useEffect(() => {
     if (flowOpen && !flowAvailable) setFlowOpen(false)
@@ -322,6 +325,21 @@ function ProjectForm({
         {error !== null && (
           <div className={css.error} role="alert">{errorText(error, folders.some(folder => unavailable.has(folder.path)), t)}</div>
         )}
+        <div className={css.fieldLabel}>{t('rules.title')}</div>
+        {showRules
+          ? (
+            <RulesEditor
+              workspaceId={project.workspaceId}
+              readInstructions={readInstructions}
+              writeInstructions={writeInstructions}
+              t={t}
+            />
+          )
+          : (
+            <Button variant="outline" size="sm" type="button" onClick={openRules}>
+              {t('rules.open')}
+            </Button>
+          )}
       </Modal>
       {renderSlot('workspace.dialogs.directoryFlow', flowOwner)}
     </>

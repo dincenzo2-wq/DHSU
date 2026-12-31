@@ -38,7 +38,12 @@ const absentState = {
 }
 
 function mountBrowser(navigation?: { readonly url?: string },
-  options: { initial?: BrowserTabState; createPage?: BrowserPageFactory; refreshShortcut?: ReturnType<BrowserBodyProps['useTabInfo']>['tab']['refreshShortcut'] } = {}) {
+  options: {
+    initial?: BrowserTabState
+    createPage?: BrowserPageFactory
+    refreshShortcut?: ReturnType<BrowserBodyProps['useTabInfo']>['tab']['refreshShortcut']
+    inputActions?: { insertQuote(text: string, summary?: never): boolean }
+  } = {}) {
   const store = createBrowserStore().create(`browser-body-test-${String(++mountSequence)}`)
   if (options.initial !== undefined) store.actions.replace(TAB, options.initial)
   const lifetime = new AbortController()
@@ -71,6 +76,9 @@ function mountBrowser(navigation?: { readonly url?: string },
         return useSyncExternalStore(state.subscribe, state.getSnapshot)
       },
     }
+  if (options.inputActions !== undefined) {
+    ;(props as unknown as Record<string, unknown>).inputActions = options.inputActions
+  }
   const renderBody = () => render(<BrowserBody {...props as BrowserBodyProps} />)
   return {
     view: renderBody(), remount: renderBody, store, lifetime, injected, tabActions,
@@ -278,6 +286,80 @@ describe('BrowserBody', () => {
     await waitFor(() => { expect(remounted.container.querySelector('iframe')?.getAttribute('src')).toBe('https://latest.example/path') })
     expect(remounted.getByRole('textbox')).toHaveProperty('value', 'https://latest.example/path')
     expect(mounted.store.getSnapshot().byTab[TAB]?.entries.at(-1)?.url).toBe('https://latest.example/path')
+  })
+
+  function commentFixture(comment: {
+    selection: () => Promise<{ kind: 'text'; text: string; detail: string } | undefined>
+    pick?: { kind: 'element'; text: string; detail: string; rect: { x: number; y: number; width: number; height: number } }
+    hover?: { kind: 'element'; text: string; detail: string; rect: { x: number; y: number; width: number; height: number } }
+  }) {
+    const state = createSnapshotStore<BrowserFrameState>({ ...emptyBrowserFrame(),
+      target: { kind: 'https', url: 'https://shop.example/list', title: 'Shop' }, address: 'observed' })
+    const insertQuote = vi.fn((_text: string, _summary?: unknown) => true)
+    const armElementPick = vi.fn(async () => {})
+    const mounted = mountBrowser(undefined, {
+      inputActions: { insertQuote },
+      createPage: () => ({
+        presentation: { mount: () => () => {} },
+        frame: { getSnapshot: () => state.getSnapshot(), subscribe: listener => state.subscribe(listener),
+          loadUrl: vi.fn(), goBack: vi.fn(), goForward: vi.fn(), reload: vi.fn(), dispose: async () => {},
+          comment: { selection: comment.selection, armElementPick,
+            pickResult: vi.fn(async () => comment.pick), pickHover: vi.fn(async () => comment.hover),
+            disarmElementPick: vi.fn() } },
+      }),
+    })
+    return { ...mounted, insertQuote, armElementPick }
+  }
+
+  it('attaches a text-selection comment to the chat draft', async () => {
+    const mounted = commentFixture({ selection: async () => ({ kind: 'text', text: 'hello world', detail: '' }) })
+    fireEvent.click(mounted.view.getByRole('button', { name: zh['comment.text'] }))
+    const field = await mounted.view.findByPlaceholderText(zh['comment.placeholder'])
+    fireEvent.change(field, { target: { value: 'fix this heading' } })
+    fireEvent.click(mounted.view.getByRole('button', { name: zh['comment.save'] }))
+    expect(mounted.insertQuote).toHaveBeenCalledTimes(1)
+    const [text, summary] = mounted.insertQuote.mock.calls[0] as [string, { label: string; title: string; body: string }]
+    expect(text).toContain('fix this heading')
+    expect(text).toContain('https://shop.example/list')
+    expect(text).toContain('hello world')
+    expect(summary).toMatchObject({ label: zh['comment.chip'], title: 'Shop', body: 'fix this heading' })
+    expect(mounted.view.queryByPlaceholderText(zh['comment.placeholder'])).toBeNull()
+  })
+
+  it('shows the hovered element descriptor in the pick hint', async () => {
+    const hover = { kind: 'element' as const, text: 'Search', detail: 'main > div.search > input',
+      rect: { x: 1, y: 2, width: 300, height: 40 } }
+    const mounted = commentFixture({ selection: async () => undefined, hover })
+    fireEvent.click(mounted.view.getByRole('button', { name: zh['comment.pick'] }))
+    expect(await mounted.view.findByText(/main > div\.search > input/u)).toBeDefined()
+    expect(mounted.view.getByText(zh['comment.pickHint'], { exact: false })).toBeDefined()
+    expect(mounted.view.queryByPlaceholderText(zh['comment.placeholder'])).toBeNull()
+  })
+
+  it('reports when no text is selected on the page', async () => {
+    const mounted = commentFixture({ selection: async () => undefined })
+    fireEvent.click(mounted.view.getByRole('button', { name: zh['comment.text'] }))
+    expect(await mounted.view.findByText(zh['comment.noSelection'])).toBeDefined()
+    expect(mounted.view.queryByPlaceholderText(zh['comment.placeholder'])).toBeNull()
+  })
+
+  it('picks an element and attaches its descriptor with the comment', async () => {
+    const picked = { kind: 'element' as const, text: 'Buy now', detail: 'main > button.cta',
+      rect: { x: 10, y: 20, width: 120, height: 36 } }
+    const mounted = commentFixture({ selection: async () => undefined, pick: picked })
+    fireEvent.click(mounted.view.getByRole('button', { name: zh['comment.pick'] }))
+    expect(mounted.armElementPick).toHaveBeenCalledTimes(1)
+    const field = await mounted.view.findByPlaceholderText(zh['comment.placeholder'])
+    expect(mounted.view.getByText(/button\.cta/u)).toBeDefined()
+    fireEvent.change(field, { target: { value: 'make this button larger' } })
+    fireEvent.click(mounted.view.getByRole('button', { name: zh['comment.save'] }))
+    expect(mounted.insertQuote).toHaveBeenCalledTimes(1)
+    const [text, summary] = mounted.insertQuote.mock.calls[0] as [string, { detail?: string; body: string }]
+    expect(text).toContain('make this button larger')
+    expect(text).toContain('Target: main > button.cta')
+    expect(text).toContain('Buy now')
+    expect(summary).toMatchObject({ detail: 'main > button.cta', body: 'make this button larger' })
+    expect(mounted.view.queryByPlaceholderText(zh['comment.placeholder'])).toBeNull()
   })
 
 })

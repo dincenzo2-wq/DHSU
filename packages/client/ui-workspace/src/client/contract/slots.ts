@@ -19,7 +19,8 @@ import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type { SessionSearchFrame, SessionSearchStreamRequest } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
 import type {
-  EnvironmentResource, EnvironmentView, SessionActivity, WorkspaceId, WorkspaceView,
+  EnvironmentResource, EnvironmentView, InstructionsFileView, InstructionsReadValue, SessionActivity,
+  WorkspaceId, WorkspaceView,
 } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
@@ -583,6 +584,23 @@ export type EditProjectDialogInjected = {
     project: Pick<WorkspaceView, 'workspaceId' | 'defaultEnvironmentId'>,
     change: { readonly title?: string; readonly resources?: readonly EnvironmentResource[] },
   ) => Promise<void>
+  /**
+   * Read the global instruction file and, when named, one Workspace's root file.
+   * @param workspaceId - Workspace whose root file joins the global one; omitted reads only the global file.
+   * @returns both files in agent load order.
+   */
+  readInstructions: (workspaceId?: WorkspaceId) => Promise<InstructionsReadValue>
+  /**
+   * Replace one instruction file, or remove it when the content is blank.
+   * @param input - target (omitted Workspace writes the global file), complete new content,
+   * and the `updatedAt` stamp from the read being replaced.
+   * @returns the file after the write (or after its removal).
+   */
+  writeInstructions: (input: {
+    readonly workspaceId?: WorkspaceId
+    readonly content: string
+    readonly expectedUpdatedAt?: string
+  }) => Promise<InstructionsFileView>
 }
 
 /** Props of the Edit workspace dialog entry in `shell.overlay`. */

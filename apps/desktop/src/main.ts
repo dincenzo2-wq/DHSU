@@ -945,6 +945,26 @@ async function main(): Promise<void> {
     assertProductSender(event)
     return browserGuests.release(event.sender, lease)
   })
+  ipcMain.handle(DESKTOP_IPC.browserSelection, (event, lease: unknown) => {
+    assertProductSender(event)
+    return browserGuests.selection(event.sender, lease)
+  })
+  ipcMain.handle(DESKTOP_IPC.browserArmPick, (event, lease: unknown) => {
+    assertProductSender(event)
+    return browserGuests.armElementPick(event.sender, lease)
+  })
+  ipcMain.handle(DESKTOP_IPC.browserPickResult, (event, lease: unknown) => {
+    assertProductSender(event)
+    return browserGuests.pickResult(event.sender, lease)
+  })
+  ipcMain.handle(DESKTOP_IPC.browserPickHover, (event, lease: unknown) => {
+    assertProductSender(event)
+    return browserGuests.pickHover(event.sender, lease)
+  })
+  ipcMain.handle(DESKTOP_IPC.browserDisarmPick, (event, lease: unknown) => {
+    assertProductSender(event)
+    return browserGuests.disarmElementPick(event.sender, lease)
+  })
 
   session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['ws://127.0.0.1/*', 'wss://127.0.0.1/*'] }, (details, callback) => {
     if (hostUrl === undefined || hostCookie === undefined || details.webContentsId !== mainWindow?.webContents.id) {

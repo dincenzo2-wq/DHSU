@@ -24,7 +24,9 @@
     { "path": "../../storage/storage-domain" },
     { "path": "../../typert/protocol" },
     { "path": "../remote-access/tsconfig.host.json" },
+    { "path": "../../util/atomic-write" },
     { "path": "../../util/deque" },
+    { "path": "../../util/home-paths" },
     { "path": "../../util/native-command" },
     { "path": "../../workspace/workspace" }
   ]

@@ -215,6 +215,12 @@ class FakeWorkspaces implements IWorkspaces {
   readonly create = vi.fn<IWorkspaces['create']>()
   declare readonly updateEnvironment: IWorkspaces['updateEnvironment']
   declare readonly checkResources: IWorkspaces['checkResources']
+  readonly readInstructions = vi.fn<IWorkspaces['readInstructions']>(async () => ({
+    global: { path: '/AGENTS.md', exists: false, content: '', bytes: 0 },
+  }))
+  readonly writeInstructions = vi.fn<IWorkspaces['writeInstructions']>(async input => ({
+    path: '/AGENTS.md', exists: input.content.trim() !== '', content: input.content, bytes: input.content.length,
+  }))
   declare readonly rename: IWorkspaces['rename']
   readonly delete = vi.fn<IWorkspaces['delete']>().mockResolvedValue(undefined)
   declare readonly insertBefore: IWorkspaces['insertBefore']

@@ -1,7 +1,8 @@
 /** Test-owned workspaces face: the renderer standard-kit observable plus recorded actions. */
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type {
-  EnvironmentId, EnvironmentResource, EnvironmentView, IWorkspaces, WorkspaceId, WorkspaceSnapshot, WorkspaceView,
+  EnvironmentId, EnvironmentResource, EnvironmentView, InstructionsFileView, InstructionsReadValue, IWorkspaces,
+  WorkspaceId, WorkspaceSnapshot, WorkspaceView,
 } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
@@ -114,6 +115,42 @@ export class TestWorkspaces implements IWorkspaces {
     this.calls.push({ method: 'checkResources', args: [resources] })
     const stub = this.stubs.get('checkResources')
     return stub === undefined ? true : await (stub(resources) as Promise<boolean>)
+  }
+
+  /**
+   * Read instruction files through a test stub; defaults to both files missing.
+   * @param workspaceId - Workspace whose root file is also read, when named.
+   * @returns the stubbed value, or empty missing-file views.
+   */
+  async readInstructions(workspaceId?: WorkspaceId): Promise<InstructionsReadValue> {
+    this.calls.push({ method: 'readInstructions', args: [workspaceId] })
+    const stub = this.stubs.get('readInstructions')
+    if (stub !== undefined) return await (stub(workspaceId) as Promise<InstructionsReadValue>)
+    const empty = (path: string): InstructionsFileView => ({ path, exists: false, content: '', bytes: 0 })
+    return {
+      global: empty('/AGENTS.md'),
+      ...workspaceId === undefined ? {} : { workspace: empty('/AGENTS.md'), workspacePath: '', workspaceIsGitRoot: true },
+    }
+  }
+
+  /**
+   * Write one instruction file through a test stub; defaults to echoing the content.
+   * @param input - target, complete new content, and read stamp.
+   * @returns the stubbed file view, or an echo of the written content.
+   */
+  async writeInstructions(input: {
+    readonly workspaceId?: WorkspaceId
+    readonly content: string
+    readonly expectedUpdatedAt?: string
+  }): Promise<InstructionsFileView> {
+    this.calls.push({ method: 'writeInstructions', args: [input] })
+    const stub = this.stubs.get('writeInstructions')
+    if (stub !== undefined) return await (stub(input) as Promise<InstructionsFileView>)
+    const exists = input.content.trim() !== ''
+    return {
+      path: '/AGENTS.md', exists, content: exists ? input.content : '', bytes: input.content.length,
+      ...exists ? { updatedAt: '2026-01-01T00:00:00.000Z' } : {},
+    }
   }
 
   /**

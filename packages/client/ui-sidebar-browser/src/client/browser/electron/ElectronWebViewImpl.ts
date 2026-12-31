@@ -2,7 +2,7 @@
 import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { DesktopBrowserBridge, DesktopBrowserLeaseId, DesktopBrowserProxy } from '../../../types.ts'
 import type { ElectronWebviewPresentation, WebviewElement } from './ElectronWebviewPresentation.ts'
-import { emptyBrowserFrame, type BrowserFrame, type BrowserFrameState, type BrowserLoadError } from '../BrowserFrame.ts'
+import { emptyBrowserFrame, type BrowserCommentControl, type BrowserFrame, type BrowserFrameState, type BrowserLoadError } from '../BrowserFrame.ts'
 import type { BrowserPageOptions } from '../BrowserPage.ts'
 import { browserAddressCheckpoint, currentBrowserTarget } from '../BrowserPersistence.ts'
 import { parseBrowserAddress, type BrowserTarget } from '../url.ts'
@@ -33,6 +33,16 @@ export class ElectronWebViewImpl implements BrowserFrame {
   private releaseFailed = false
   private currentProxy: DesktopBrowserProxy | undefined
   private networkRefresh: AbortController | undefined
+  /** Lease-scoped comment capture delegated to the main-process bridge. */
+  readonly comment: BrowserCommentControl = {
+    selection: async () => this.lease === undefined ? undefined : this.bridge.selection(this.lease),
+    armElementPick: async () => { if (this.lease !== undefined) await this.bridge.armElementPick(this.lease) },
+    pickResult: async () => this.lease === undefined ? undefined : this.bridge.pickResult(this.lease),
+    pickHover: async () => this.lease === undefined ? undefined : this.bridge.pickHover(this.lease),
+    disarmElementPick: () => {
+      if (this.lease !== undefined) void this.bridge.disarmElementPick(this.lease).catch(() => {})
+    },
+  }
 
   /**
    * @param options - saved address, persistence and source-tab opening callback.

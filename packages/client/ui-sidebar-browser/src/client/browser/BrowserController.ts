@@ -1,4 +1,5 @@
 /** Carrier-independent tab commands and renderer-facing state. */
+import type { BrowserCommentTarget } from '../../types.ts'
 import { createSnapshotStore, type BoundActions, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -136,6 +137,31 @@ export class BrowserController implements HostObservable<BrowserControllerState>
     if (sandbox !== undefined) this.command(() => { sandbox.setEnabled(enabled) })
   }
 
+  /** @returns the page's current text selection, if the carrier can read it. */
+  commentSelection(): Promise<BrowserCommentTarget | undefined> {
+    return this.disposed ? Promise.resolve(undefined) : this.page.frame.comment?.selection() ?? Promise.resolve(undefined)
+  }
+
+  /** Arm the one-shot element pick in the page. */
+  armElementPick(): Promise<void> {
+    return this.disposed ? Promise.resolve() : this.page.frame.comment?.armElementPick() ?? Promise.resolve()
+  }
+
+  /** @returns the picked element descriptor once clicked, consuming it. */
+  elementPickResult(): Promise<BrowserCommentTarget | undefined> {
+    return this.disposed ? Promise.resolve(undefined) : this.page.frame.comment?.pickResult() ?? Promise.resolve(undefined)
+  }
+
+  /** @returns the element currently hovered while a pick is armed. */
+  elementPickHover(): Promise<BrowserCommentTarget | undefined> {
+    return this.disposed ? Promise.resolve(undefined) : this.page.frame.comment?.pickHover() ?? Promise.resolve(undefined)
+  }
+
+  /** Cancel an armed element pick. */
+  disarmElementPick(): void {
+    if (!this.disposed) this.page.frame.comment?.disarmElementPick()
+  }
+
   /**
    * Redirect future checkpoint writes to a replacement Session binding.
    * @param actions - replacement persistence writer.
@@ -207,6 +233,16 @@ export interface BrowserInjected {
   reload(tabId: TabId): void
   /** @param tabId - owning tab. @param enabled - provider's optional sandbox control. */
   setSandbox(tabId: TabId, enabled: boolean): void
+  /** @param tabId - owning tab. @returns the page text selection for a comment. */
+  commentSelection(tabId: TabId): Promise<BrowserCommentTarget | undefined>
+  /** @param tabId - owning tab. Arms the one-shot element pick. */
+  armElementPick(tabId: TabId): Promise<void>
+  /** @param tabId - owning tab. @returns the picked element, consuming it. */
+  elementPickResult(tabId: TabId): Promise<BrowserCommentTarget | undefined>
+  /** @param tabId - owning tab. @returns the currently hovered element while picking. */
+  elementPickHover(tabId: TabId): Promise<BrowserCommentTarget | undefined>
+  /** @param tabId - owning tab. Cancels an armed element pick. */
+  disarmElementPick(tabId: TabId): void
 }
 
 /**
@@ -269,5 +305,10 @@ export function createBrowserControllers(actions: BoundActions<BrowserStore>, cr
     goForward: (id) => { controller(id)?.goForward() },
     reload: (id) => { controller(id)?.reload() },
     setSandbox: (id, enabled) => { controller(id)?.setSandbox(enabled) },
+    commentSelection: async id => controller(id)?.commentSelection(),
+    armElementPick: async id => controller(id)?.armElementPick(),
+    elementPickResult: async id => controller(id)?.elementPickResult(),
+    elementPickHover: async id => controller(id)?.elementPickHover(),
+    disarmElementPick: (id) => { controller(id)?.disarmElementPick() },
   }
 }

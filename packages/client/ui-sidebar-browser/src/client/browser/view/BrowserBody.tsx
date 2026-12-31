@@ -1,16 +1,20 @@
 /** Common browser chrome; a presentation adapter attaches the page inside its content container. */
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { SyntheticEvent, ReactNode } from 'react'
 import {
   Button,
   IconChevronLeftOutlineRegular,
   IconChevronRightOutlineRegular,
+  IconCursorOutlineRegular,
   IconLinkOutlineRegular,
+  IconQuoteOutlineRegular,
   IconRefreshOutlineRegular, Tooltip,
   IconRightUpOutlineRegular,
   SHIELD_OUTLINE_PATH,
   ICON_REGULAR_STROKE,
+  type QuoteSummary,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { BrowserCommentTarget } from '../../../types.ts'
 import type { InjectFace, PropsLocale, PropsRuntime, PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { BrowserInjected } from '../BrowserController.ts'
 import { emptyBrowserFrame } from '../BrowserFrame.ts'
@@ -44,8 +48,16 @@ function useBrowserDraft(url: string | undefined, revision: number): readonly [s
 }
 
 /** Render provider-neutral navigation state and optional controls. */
+/** Structural subset of the session input actions used to attach a page comment. */
+interface CommentInsertActions {
+  insertQuote(text: string, summary?: QuoteSummary): boolean
+}
+
 export function BrowserBody(props: BrowserBodyProps): ReactNode {
-  const { mount, loadUrl, restore, goBack, goForward, reload, setSandbox, useBrowserState, useStore, useTabInfo, t } = props
+  const { mount, loadUrl, restore, goBack, goForward, reload, setSandbox, commentSelection, armElementPick,
+    elementPickResult, elementPickHover, disarmElementPick, useBrowserState, useStore, useTabInfo, t } = props
+  // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- augmentation absent in this package program.
+  const inputActions = (props as BrowserBodyProps & { readonly inputActions?: CommentInsertActions }).inputActions
   const { tab } = useTabInfo()
   useEffect(() => tab.actions.bindCommands({ refresh: () => { reload(tab.id) } }), [tab.actions, tab.id, reload])
   const saved = useStore(state => state.byTab[tab.id])
@@ -58,6 +70,31 @@ export function BrowserBody(props: BrowserBodyProps): ReactNode {
   const restoreTarget = state === undefined ? currentBrowserTarget(initial.current) : state.restoreTarget
   const target = frame.target ?? restoreTarget
   const [draft, setDraft] = useBrowserDraft(target?.url ?? initialUrl.current, state?.addressRevision ?? 0)
+  const [commentTarget, setCommentTarget] = useState<BrowserCommentTarget | undefined>()
+  const [commentText, setCommentText] = useState('')
+  const [picking, setPicking] = useState(false)
+  const [hoverDetail, setHoverDetail] = useState<string | undefined>()
+  const [commentNotice, setCommentNotice] = useState<string | undefined>()
+
+  useEffect(() => {
+    if (!picking) return
+    const timer = window.setInterval(() => {
+      void elementPickResult(tab.id).then((result) => {
+        if (result !== undefined) {
+          setPicking(false)
+          setHoverDetail(undefined)
+          setCommentNotice(undefined)
+          setCommentTarget(result)
+          setCommentText('')
+          return
+        }
+        void elementPickHover(tab.id).then((hover) => {
+          setHoverDetail(hover?.detail !== '' ? hover?.detail : undefined)
+        }).catch(() => {})
+      }).catch(() => {})
+    }, 250)
+    return () => { window.clearInterval(timer); disarmElementPick(tab.id) }
+  }, [picking, tab.id, elementPickResult, elementPickHover, disarmElementPick])
 
   useLayoutEffect(() => {
     const hide = mount({
@@ -75,6 +112,47 @@ export function BrowserBody(props: BrowserBodyProps): ReactNode {
   const failure = state?.addressFailure
   const error = frame.error
   const submit = (event: SyntheticEvent): void => { event.preventDefault(); loadUrl(tab.id, draft) }
+
+  const commentDisabled = target === undefined || restoreTarget !== undefined || mountEpoch === 0
+  const startTextComment = useCallback((): void => {
+    void commentSelection(tab.id).then((result) => {
+      if (result === undefined) { setCommentNotice(t('comment.noSelection')); return }
+      setPicking(false)
+      setCommentNotice(undefined)
+      setCommentTarget(result)
+      setCommentText('')
+    }).catch(() => { setCommentNotice(t('comment.unavailable')) })
+  }, [commentSelection, tab.id, t])
+  const toggleElementPick = useCallback((): void => {
+    if (picking) { setPicking(false); setHoverDetail(undefined); return }
+    setCommentNotice(undefined)
+    setCommentTarget(undefined)
+    setHoverDetail(undefined)
+    void armElementPick(tab.id).then(() => { setPicking(true) }).catch(() => { setCommentNotice(t('comment.unavailable')) })
+  }, [picking, tab.id, armElementPick, t])
+  const saveComment = useCallback((event: SyntheticEvent): void => {
+    event.preventDefault()
+    const comment = commentText.trim()
+    if (comment === '' || commentTarget === undefined || target === undefined) return
+    const lines = [comment, '', `Page: ${target.url}`]
+    if (commentTarget.detail !== '') lines.push(`Target: ${commentTarget.detail}`)
+    if (commentTarget.rect !== undefined) {
+      lines.push(`Box: ${commentTarget.rect.width}x${commentTarget.rect.height} at ${commentTarget.rect.x},${commentTarget.rect.y}`)
+    }
+    lines.push('', commentTarget.text)
+    // oxlint-disable-next-line typescript/no-unnecessary-condition -- absent without the conversation plugin.
+    const inserted = inputActions?.insertQuote(lines.join('\n'), {
+      label: t('comment.chip'),
+      title: target.title !== '' ? target.title : target.url,
+      detail: commentTarget.detail !== '' ? commentTarget.detail : target.url,
+      body: comment,
+    }) ?? false
+    if (!inserted) { setCommentNotice(t('comment.insertFailed')); return }
+    setCommentTarget(undefined)
+    setCommentText('')
+    setCommentNotice(undefined)
+  }, [commentText, commentTarget, target, inputActions, t])
+  const cancelComment = useCallback((): void => { setCommentTarget(undefined); setCommentText('') }, [])
 
   return (
     <div className={css.root}>
@@ -99,6 +177,11 @@ export function BrowserBody(props: BrowserBodyProps): ReactNode {
         <button type="button" className={css.tool} aria-label={t('external')} title={t('external')} disabled={externalUrl === undefined}
           onClick={externalUrl === undefined ? undefined : () => { window.open(externalUrl, '_blank', 'noopener,noreferrer') }}
         ><IconRightUpOutlineRegular size={14} /></button>
+        <button type="button" className={css.tool} aria-label={t('comment.text')} title={t('comment.text')}
+          disabled={commentDisabled} onClick={startTextComment}><IconQuoteOutlineRegular /></button>
+        <button type="button" className={[css.tool, picking ? css.toolActive : ''].join(' ')}
+          aria-label={t('comment.pick')} title={t('comment.pick')} aria-pressed={picking}
+          disabled={commentDisabled} onClick={toggleElementPick}><IconCursorOutlineRegular /></button>
         {sandboxed !== undefined && <button
           type="button"
           className={[css.tool, sandboxed ? '' : css.sandboxOff].join(' ')}
@@ -109,6 +192,26 @@ export function BrowserBody(props: BrowserBodyProps): ReactNode {
         ><SandboxPolicyIcon sandboxed={sandboxed} /></button>}
       </form>
       {sandboxed === false && <div className={css.sandboxWarning} role="status">{t('sandbox.warning')}</div>}
+      {picking && <div className={css.commentHint} role="status">{t('comment.pickHint')}{hoverDetail !== undefined ? ` â€” ${hoverDetail}` : ''}</div>}
+      {commentTarget !== undefined && <form className={css.commentEditor} onSubmit={saveComment}>
+        <div className={css.commentTarget}>
+          {target?.url}{commentTarget.detail !== '' ? ` â€” ${commentTarget.detail}` : ''}
+        </div>
+        <textarea
+          className={css.commentInput}
+          value={commentText}
+          placeholder={t('comment.placeholder')}
+          aria-label={t('comment.placeholder')}
+          rows={2}
+          autoFocus
+          onChange={(event) => { setCommentText(event.currentTarget.value) }}
+        />
+        <div className={css.commentActions}>
+          <Button variant="primary" size="sm" type="submit" disabled={commentText.trim() === ''}>{t('comment.save')}</Button>
+          <Button variant="ghost" size="sm" type="button" onClick={cancelComment}>{t('comment.cancel')}</Button>
+        </div>
+      </form>}
+      {commentNotice !== undefined && <div className={css.commentNotice} role="status">{commentNotice}</div>}
       {error !== undefined && <div className={css.failure} role="status">{error.code !== undefined && error.description !== undefined
         ? t('load.failed.detail', { code: String(error.code), description: error.description })
         : t('load.failed')}</div>}

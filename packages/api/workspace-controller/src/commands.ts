@@ -1,6 +1,10 @@
 /** Workspace command implementation and stable Remote failure mapping. */
 
+import { readFile, rm, stat } from 'node:fs/promises'
+import { join } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
+import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
+import { writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { EnvironmentId, WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
@@ -28,6 +32,11 @@ import type {
   WorkspaceArchiveValue,
   WorkspaceArchiveAllSessionsRequest,
   WorkspaceArchiveAllSessionsValue,
+  InstructionsFileView,
+  InstructionsReadRequest,
+  InstructionsReadValue,
+  InstructionsWriteRequest,
+  InstructionsWriteValue,
   WorkspaceCreateRequest,
   WorkspaceCreateValue,
   WorkspaceDeleteRequest,
@@ -308,6 +317,80 @@ export class WorkspaceCommands {
     return { pinnedSessionIds: [...this.ctx.workspaceRegistry.pinnedSessionIds] }
   }
 
+  /**
+   * Read the global instruction file and, when named, one Workspace's root instruction file.
+   * @param request - optional Workspace whose root file joins the global one.
+   * @returns both files in agent load order, with the Workspace's main folder and git-root fact.
+   */
+  async readInstructions(request: InstructionsReadRequest): Promise<InstructionsReadValue> {
+    const global = await this.instructionsView(join(resolveDshHome(), 'AGENTS.md'))
+    if (request.workspaceId === undefined) return { global }
+    const root = this.workspaceRoot(request.workspaceId)
+    return {
+      global,
+      workspace: await this.instructionsView(join(root, 'AGENTS.md')),
+      workspacePath: root,
+      workspaceIsGitRoot: await pathExists(join(root, '.git')),
+    }
+  }
+
+  /**
+   * Replace one instruction file's complete content, or remove it when the content is blank.
+   * The write is refused as `workspace/instructions-conflict` when the file changed since
+   * the caller's read stamp, so an editor never silently overwrites an outside edit.
+   * @param request - target file, complete new content, and the read stamp to check.
+   * @returns the file after the write (or after its removal).
+   */
+  writeInstructions(request: InstructionsWriteRequest): Promise<InstructionsWriteValue> {
+    return this.enqueue(async () => {
+      if (Buffer.byteLength(request.content, 'utf8') > MAX_INSTRUCTIONS_BYTES) {
+        throw new RemoteError(
+          'gateway/bad-request',
+          `instruction content exceeds the ${MAX_INSTRUCTIONS_BYTES}-byte limit`,
+          {},
+        )
+      }
+      const path = request.workspaceId === undefined
+        ? join(resolveDshHome(), 'AGENTS.md')
+        : join(this.workspaceRoot(request.workspaceId), 'AGENTS.md')
+      if (request.expectedUpdatedAt !== undefined) {
+        const current = await this.instructionsView(path)
+        if (request.expectedUpdatedAt !== (current.updatedAt ?? '')) {
+          throw new RemoteError(
+            'workspace/instructions-conflict',
+            `"${path}" changed since it was read`,
+            { path },
+          )
+        }
+      }
+      if (request.content.trim() === '') await rm(path, { force: true })
+      else await writeFileAtomic(path, request.content, { mode: 0o644 })
+      return { file: await this.instructionsView(path) }
+    })
+  }
+
+  /** Main folder of one Workspace's default environment. */
+  private workspaceRoot(workspaceId: WorkspaceId): string {
+    const workspace = this.requireWorkspace(workspaceId)
+    return workspaceView(workspace, this.ctx.workspaceRegistry.environments).path
+  }
+
+  /** Snapshot one instruction file; a missing or non-file path reads as absent. */
+  private async instructionsView(path: string): Promise<InstructionsFileView> {
+    try {
+      const info = await stat(path)
+      if (!info.isFile()) return { path, exists: false, content: '', bytes: 0 }
+      const content = await readFile(path, 'utf8')
+      return { path, exists: true, content: content.slice(0, MAX_INSTRUCTIONS_BYTES), bytes: info.size,
+        updatedAt: info.mtime.toISOString() }
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') {
+        return { path, exists: false, content: '', bytes: 0 }
+      }
+      throw error
+    }
+  }
+
   private requireWorkspace(workspaceId: WorkspaceId): Workspace {
     const workspace = this.ctx.workspaceRegistry.get(brandString<WorkspaceId>(workspaceId))
     if (workspace === undefined) throw workspaceNotFound(workspaceId)
@@ -319,6 +402,15 @@ export class WorkspaceCommands {
     this.operationTail = result.then(() => undefined, () => undefined)
     return result
   }
+}
+
+/** Hard cap for one instruction file write, matching the loader's default source cap. */
+const MAX_INSTRUCTIONS_BYTES = 1_048_576
+
+/** Whether a path exists on this Host right now. */
+async function pathExists(path: string): Promise<boolean> {
+  try { await stat(path); return true }
+  catch { return false }
 }
 
 function workspaceNotFound(workspaceId: WorkspaceId): RemoteError<'workspace/not-found'> {

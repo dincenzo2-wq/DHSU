@@ -103,6 +103,12 @@ async function bench(options: BenchOptions = {}) {
     saveProject: vi.fn<EditProjectDialogInjected['saveProject']>(async () => {}),
     // The Host's answer reaches the dialog through the unavailable directories feed, which a case sets.
     checkFolders: vi.fn<EditProjectDialogInjected['checkFolders']>(() => {}),
+    readInstructions: vi.fn<EditProjectDialogInjected['readInstructions']>(async () => ({
+      global: { path: '/AGENTS.md', exists: false, content: '', bytes: 0 },
+    })),
+    writeInstructions: vi.fn<EditProjectDialogInjected['writeInstructions']>(async input => ({
+      path: '/AGENTS.md', exists: input.content.trim() !== '', content: input.content, bytes: input.content.length,
+    })),
   }
   await runtime.declare({ 'shell.overlay': { kind: 'list', scope: 'root' } })
   runtime.slots.register({

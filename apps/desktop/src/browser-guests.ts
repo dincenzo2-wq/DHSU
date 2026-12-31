@@ -1,7 +1,9 @@
 /** Main-process ownership and fixed isolation policy for Sidebar webview guests. */
 import { randomUUID } from 'node:crypto'
 import { app, session, type BrowserWindow, type Session, type WebContents } from 'electron'
-import type { DesktopBrowserLeaseId, DesktopBrowserOpenRequest, DesktopBrowserProxy, DesktopBrowserReservation } from '@deepseek-ai/dsh-client-ui-sidebar-browser/types'
+import type {
+  BrowserCommentTarget, DesktopBrowserLeaseId, DesktopBrowserOpenRequest, DesktopBrowserProxy, DesktopBrowserReservation,
+} from '@deepseek-ai/dsh-client-ui-sidebar-browser/types'
 import { DESKTOP_IPC } from './ipc.ts'
 import { installBrowserProxyTrust, parseBrowserProxyCa } from './browser-trust.ts'
 
@@ -12,6 +14,143 @@ interface GuestLease {
   attached: boolean
   guest?: WebContents
   releaseInput?: () => void
+}
+
+/** Fixed guest scripts for comment capture; renderer input never becomes code. */
+const SELECTION_SCRIPT = `(() => {
+  const selection = window.getSelection();
+  if (selection === null) return null;
+  const text = String(selection).slice(0, 4000);
+  return text.trim() === '' ? null : { kind: 'text', text, detail: '' };
+})()`
+
+/** One-shot click capture with hover preview: outlines the hovered or clicked element. */
+const ARM_PICK_SCRIPT = `(() => {
+  window.__dshPickResult = null;
+  window.__dshPickHover = null;
+  if (window.__dshPickHandler) document.removeEventListener('click', window.__dshPickHandler, true);
+  if (window.__dshPickHoverHandler) document.removeEventListener('mousemove', window.__dshPickHoverHandler, true);
+  const clearHover = () => {
+    const el = window.__dshPickHoverEl;
+    if (el && el.style && el.__dshPickPrevOutline !== undefined) {
+      el.style.outline = el.__dshPickPrevOutline;
+      el.style.outlineOffset = el.__dshPickPrevOutlineOffset;
+    }
+    window.__dshPickHoverEl = null;
+  };
+  clearHover();
+  const removeCursorStyle = () => { document.getElementById('dsh-pick-cursor-style')?.remove(); };
+  removeCursorStyle();
+  const describe = (el) => {
+    const path = [];
+    let node = el;
+    while (node !== null && node.nodeType === 1 && path.length < 4) {
+      let segment = String(node.tagName).toLowerCase();
+      if (node.id) segment += '#' + node.id;
+      else {
+        const raw = node.className && node.className.baseVal !== undefined ? node.className.baseVal : node.className;
+        const classes = String(raw || '').trim().split(/\\s+/).filter(Boolean).slice(0, 2);
+        if (classes.length > 0) segment += '.' + classes.join('.');
+      }
+      path.unshift(segment);
+      node = node.parentElement;
+    }
+    const rect = el.getBoundingClientRect();
+    return {
+      kind: 'element',
+      text: String(el.innerText || el.textContent || '').trim().slice(0, 300),
+      detail: path.join(' > '),
+      rect: { x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) },
+    };
+  };
+  if (!document.getElementById('dsh-pick-cursor-style')) {
+    const style = document.createElement('style');
+    style.id = 'dsh-pick-cursor-style';
+    style.textContent = '* { cursor: crosshair !important; }';
+    (document.head || document.documentElement).appendChild(style);
+  }
+  window.__dshPickHoverHandler = (event) => {
+    const target = event.target;
+    if (target === null || target.nodeType !== 1) return;
+    if (window.__dshPickHoverEl === target) return;
+    clearHover();
+    window.__dshPickHoverEl = target;
+    if (target.style) {
+      target.__dshPickPrevOutline = target.style.outline;
+      target.__dshPickPrevOutlineOffset = target.style.outlineOffset;
+      target.style.outline = '2px solid #2563eb';
+      target.style.outlineOffset = '1px';
+    }
+    window.__dshPickHover = describe(target);
+  };
+  document.addEventListener('mousemove', window.__dshPickHoverHandler, true);
+  window.__dshPickHandler = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const target = event.target;
+    if (target !== null && target.nodeType === 1) {
+      clearHover();
+      target.setAttribute('data-dsh-comment-outline', '1');
+      if (target.style) { target.style.outline = '2px solid #2563eb'; target.style.outlineOffset = '1px'; }
+      window.__dshPickResult = describe(target);
+    }
+    document.removeEventListener('click', window.__dshPickHandler, true);
+    document.removeEventListener('mousemove', window.__dshPickHoverHandler, true);
+    removeCursorStyle();
+    window.__dshPickHandler = null;
+    window.__dshPickHoverHandler = null;
+  };
+  document.addEventListener('click', window.__dshPickHandler, true);
+  return true;
+})()`
+
+const PICK_RESULT_SCRIPT = `(() => {
+  const value = window.__dshPickResult ?? null;
+  window.__dshPickResult = null;
+  return value;
+})()`
+
+const PICK_HOVER_SCRIPT = '(() => window.__dshPickHover ?? null)()'
+
+const DISARM_PICK_SCRIPT = `(() => {
+  if (window.__dshPickHandler) document.removeEventListener('click', window.__dshPickHandler, true);
+  if (window.__dshPickHoverHandler) document.removeEventListener('mousemove', window.__dshPickHoverHandler, true);
+  const el = window.__dshPickHoverEl;
+  if (el && el.style && el.__dshPickPrevOutline !== undefined) {
+    el.style.outline = el.__dshPickPrevOutline;
+    el.style.outlineOffset = el.__dshPickPrevOutlineOffset;
+  }
+  document.getElementById('dsh-pick-cursor-style')?.remove();
+  window.__dshPickHandler = null;
+  window.__dshPickHoverHandler = null;
+  window.__dshPickHoverEl = null;
+  window.__dshPickHover = null;
+  window.__dshPickResult = null;
+  return true;
+})()`
+
+/** Validate a guest-produced comment target before it crosses to the renderer. */
+function sanitizeCommentTarget(value: unknown): BrowserCommentTarget | undefined {
+  if (typeof value !== 'object' || value === null) return undefined
+  const record = value as Record<string, unknown>
+  if (record.kind !== 'text' && record.kind !== 'element') return undefined
+  if (typeof record.text !== 'string') return undefined
+  const text = record.text.slice(0, 4000)
+  if (text.trim() === '') return undefined
+  const detail = typeof record.detail === 'string' ? record.detail.slice(0, 300) : ''
+  let rect: BrowserCommentTarget['rect']
+  if (typeof record.rect === 'object' && record.rect !== null) {
+    const box = record.rect as Record<string, unknown>
+    const numbers = [box.x, box.y, box.width, box.height]
+    if (numbers.every(n => typeof n === 'number' && Number.isFinite(n))) {
+      rect = {
+        x: Math.max(0, Math.round(box.x as number)), y: Math.max(0, Math.round(box.y as number)),
+        width: Math.min(100_000, Math.max(0, Math.round(box.width as number))),
+        height: Math.min(100_000, Math.max(0, Math.round(box.height as number))),
+      }
+    }
+  }
+  return { kind: record.kind, text, detail, rect }
 }
 
 /** Owns workspace and proxied-conversation storage independently from individual guests. */
@@ -103,6 +242,71 @@ export class DesktopBrowserGuests {
       guest.close({ waitForBeforeUnload: false })
       await destroyed
     }
+  }
+
+  /**
+   * Read the guest's current text selection through a fixed script.
+   * @param owner - authenticated IPC sender.
+   * @param id - lease received over IPC.
+   * @returns the sanitized selection target, when the guest can provide one.
+   */
+  async selection(owner: WebContents, id: unknown): Promise<BrowserCommentTarget | undefined> {
+    const guest = this.guestFor(owner, id)
+    if (guest === undefined) return undefined
+    return sanitizeCommentTarget(await guest.executeJavaScript(SELECTION_SCRIPT))
+  }
+
+  /**
+   * Arm the one-shot element-pick click capture inside the guest.
+   * @param owner - authenticated IPC sender.
+   * @param id - lease received over IPC.
+   */
+  async armElementPick(owner: WebContents, id: unknown): Promise<void> {
+    const guest = this.guestFor(owner, id)
+    if (guest !== undefined) await guest.executeJavaScript(ARM_PICK_SCRIPT)
+  }
+
+  /**
+   * Consume the picked element descriptor stored by an armed pick.
+   * @param owner - authenticated IPC sender.
+   * @param id - lease received over IPC.
+   * @returns the sanitized element target, once clicked.
+   */
+  async pickResult(owner: WebContents, id: unknown): Promise<BrowserCommentTarget | undefined> {
+    const guest = this.guestFor(owner, id)
+    if (guest === undefined) return undefined
+    return sanitizeCommentTarget(await guest.executeJavaScript(PICK_RESULT_SCRIPT))
+  }
+
+  /**
+   * Read the element currently hovered by an armed pick, without consuming it.
+   * @param owner - authenticated IPC sender.
+   * @param id - lease received over IPC.
+   * @returns the sanitized hover descriptor, while a pick is armed.
+   */
+  async pickHover(owner: WebContents, id: unknown): Promise<BrowserCommentTarget | undefined> {
+    const guest = this.guestFor(owner, id)
+    if (guest === undefined) return undefined
+    return sanitizeCommentTarget(await guest.executeJavaScript(PICK_HOVER_SCRIPT))
+  }
+
+  /**
+   * Remove any armed pick capture from the guest without picking.
+   * @param owner - authenticated IPC sender.
+   * @param id - lease received over IPC.
+   */
+  async disarmElementPick(owner: WebContents, id: unknown): Promise<void> {
+    const guest = this.guestFor(owner, id)
+    if (guest !== undefined) await guest.executeJavaScript(DISARM_PICK_SCRIPT)
+  }
+
+  /** Resolve an owned, attached guest for lease-scoped comment capture. */
+  private guestFor(owner: WebContents, id: unknown): WebContents | undefined {
+    if (typeof id !== 'string') throw new Error('desktop browser: invalid guest lease')
+    const lease = this.leases.get(id as DesktopBrowserLeaseId)
+    if (lease === undefined) return undefined
+    if (lease.owner !== owner) throw new Error('desktop browser: guest belongs to another window')
+    return lease.guest !== undefined && !lease.guest.isDestroyed() ? lease.guest : undefined
   }
 
   /**
