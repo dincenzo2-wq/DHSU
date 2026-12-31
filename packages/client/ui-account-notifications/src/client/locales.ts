@@ -1,5 +1,9 @@
 /** Close-control copy owned by account notifications; notification content is server-localized. */
 export const en = { close: 'Close' }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  close: 'Đóng',
+}
 /** Chinese notification controls. */
 export const zh = { close: '关闭' }
 /** Japanese notification controls. */

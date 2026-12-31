@@ -29,6 +29,17 @@ export const en = {
   'row.inspect': 'Inspect',
   'menu.userOnly': 'user-only',
 } satisfies Record<SkillKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'row.title': 'Skill',
+  'row.running': 'Đang tải skill',
+  'row.preparing': 'Đang chuẩn bị tải skill',
+  'row.failed': 'Tải skill thất bại',
+  'row.stopped': 'Đã dừng tải skill',
+  'row.instructions': 'Hướng dẫn',
+  'row.inspect': 'Kiểm tra',
+  'menu.userOnly': 'chỉ người dùng',
+} satisfies Record<SkillKey, string>
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {

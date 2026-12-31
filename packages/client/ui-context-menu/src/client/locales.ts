@@ -8,4 +8,5 @@ export const dictionaries = {
   de: { back: 'Zurück', close: 'Schließen', actions: 'Weitere Aktionen', failed: 'Die Aktion konnte nicht abgeschlossen werden. Versuchen Sie es erneut.' },
   ru: { back: 'Назад', close: 'Закрыть', actions: 'Другие действия', failed: 'Не удалось выполнить действие. Повторите попытку.' },
   pt: { back: 'Voltar', close: 'Fechar', actions: 'Mais ações', failed: 'Não foi possível concluir a ação. Tente novamente.' },
+  vi: { back: 'Quay lại', close: 'Đóng', actions: 'Thao tác khác', failed: 'Không thể hoàn tất thao tác. Thử lại.' },
 } satisfies Record<string, { back: string; close: string; actions: string; failed: string }>

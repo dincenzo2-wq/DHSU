@@ -72,6 +72,40 @@ export const en: Record<TencentMeetingTextKey, string> = {
   'notice.connected': 'Tencent Meeting connected',
   'notice.signed-out': 'Signed out of Tencent Meeting',
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'section.title': 'Tài khoản Tencent Meeting',
+  'status.checking': 'Đang kiểm tra kết nối',
+  'status.disconnected': 'Chưa kết nối',
+  'status.unavailable': 'Không thể xác nhận đăng nhập ngay lúc này',
+  'status.connected': 'Đã kết nối',
+  'step.downloading': 'Đang tải xuống skill Tencent Meeting',
+  'step.authorizing': 'Đang chờ ủy quyền trên trang Tencent Meeting',
+  'step.connecting': 'Đang kết nối',
+  'step.signing-out': 'Đang đăng xuất',
+  'detail.disconnected': 'Đăng nhập vào Tencent Meeting để dùng cuộc họp, bản ghi, biên bản, báo cáo cuộc họp và các tính năng khác trong hội thoại.',
+  'detail.unavailable': 'Phiên đăng nhập hiện tại được giữ nguyên. Hãy thử lại sau.',
+  'detail.missing': 'Không thể tải xuống skill Tencent Meeting. Kiểm tra xem máy này có truy cập được GitHub không, rồi thử lại.',
+  'detail.connected': 'Đã đăng nhập với tên {name}. Yêu cầu agent dùng Tencent Meeting trực tiếp trong hội thoại.',
+  'detail.authorizing': 'Xác nhận ủy quyền trên trang Tencent Meeting vừa mở, rồi quay lại đây để xem kết quả. Nếu trang không mở, hãy chọn Mở trang Tencent Meeting.',
+  hint: 'Tài khoản Tencent Meeting được dùng chung với tmeet trong terminal của máy này. Tắt plugin không đăng xuất tài khoản.',
+  failed: 'Hành động chưa hoàn tất. Hãy thử lại.',
+  'action.connect': 'Kết nối Tencent Meeting',
+  'action.open': 'Mở trang Tencent Meeting',
+  'action.cancel': 'Hủy',
+  'action.signOut': 'Đăng xuất',
+  'action.retry': 'Thử lại',
+  'badge.connected': 'Đã kết nối',
+  'badge.disconnected': 'Chưa kết nối',
+  'badge.connecting': 'Đang kết nối',
+  'badge.unavailable': 'Chưa xác nhận',
+  'signOut.title': 'Đăng xuất khỏi Tencent Meeting?',
+  'signOut.body': 'Thao tác này đăng xuất tmeet, bao gồm tmeet trong terminal của máy này.',
+  'activation.title': 'Kết nối tài khoản Tencent Meeting của bạn',
+  'activation.body': 'Plugin Tencent Meeting đang bật. Hãy kết nối tài khoản Tencent Meeting của bạn để dùng trong hội thoại.',
+  'notice.connected': 'Đã kết nối Tencent Meeting',
+  'notice.signed-out': 'Đã đăng xuất khỏi Tencent Meeting',
+}
 
 /** Japanese dictionary. */
 export const ja: Record<TencentMeetingTextKey, string> = {

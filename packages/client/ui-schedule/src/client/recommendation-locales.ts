@@ -36,6 +36,42 @@ export const recommendationEn = {
   'recommend.workout.schedule': 'Sundays at 20:00',
   'recommend.workout.prompt': 'Create an automation task named "Weekly workout plan": every Sunday at 20:00, plan my workouts for next week around my goals and the days I can train, without asking me anything when it runs. Before creating it, ask me about my goals, how many days a week I can train, which days I am free, and where I train.',
 } as const
+/** Vietnamese dictionary, checked against the English keys. */
+export const recommendationVi = {
+  'recommend.heading': 'Đề xuất',
+  'recommend.dailyBrief.title': 'Tóm tắt hằng ngày',
+  'recommend.dailyBrief.description': 'Những thay đổi gần đây trong workspace và những việc cần theo dõi tiếp, cùng việc nên làm đầu tiên hôm nay.',
+  'recommend.dailyBrief.schedule': 'Các ngày trong tuần lúc 9:00',
+  'recommend.dailyBrief.prompt': 'Tạo một tác vụ tự động có tên "Tóm tắt hằng ngày": mỗi ngày trong tuần lúc 9:00, xem lại những thay đổi trong 24 giờ qua trong workspace hiện tại và liệt kê những việc tôi cần theo dõi tiếp và việc nên làm đầu tiên hôm nay; khi workspace là một repository mã, cũng đề cập đến các commit mới, pull request đang chờ tôi review và CI đang lỗi.',
+  'recommend.weeklyReview.title': 'Đánh giá hằng tuần',
+  'recommend.weeklyReview.description': 'Công việc của bạn trong workspace tuần này, cùng những việc còn dang dở và việc nên làm đầu tiên tuần tới.',
+  'recommend.weeklyReview.schedule': 'Thứ Sáu lúc 16:00',
+  'recommend.weeklyReview.prompt': 'Tạo một tác vụ tự động có tên "Đánh giá hằng tuần": mỗi Thứ Sáu lúc 16:00, xem lại những gì tôi đã làm trong workspace hiện tại tuần này và liệt kê những việc còn chưa xong và việc nên làm đầu tiên tuần tới; khi workspace là một repository mã, chỉ xem các commit của tôi trong tuần này và các pull request tôi đã mở được merge trong tuần này hoặc vẫn đang mở. Chỉ tóm tắt tại đây; không thay đổi tệp trong workspace.',
+  'recommend.issueScan.title': 'Quét issue',
+  'recommend.issueScan.description': 'Phân loại issue mới thành lỗi, yêu cầu và câu hỏi, đồng thời đánh dấu các issue trùng lặp và những issue cần trả lời.',
+  'recommend.issueScan.schedule': 'Các ngày trong tuần lúc 10:00',
+  'recommend.issueScan.prompt': 'Tạo một tác vụ tự động có tên "Quét issue": mỗi ngày trong tuần lúc 10:00, quét các issue mới trong repository của workspace hiện tại, phân loại chúng thành lỗi, yêu cầu và câu hỏi, đồng thời đánh dấu các issue trùng lặp và những issue cần tôi trả lời. Chỉ tóm tắt tại đây; không trả lời trên GitHub.',
+  'recommend.pluginCompat.title': 'Kiểm tra tương thích plugin',
+  'recommend.pluginCompat.description': 'Khi có phiên bản DSH mới, kiểm tra xem các plugin đã cài đặt và plugin tự phát triển có cần thay đổi không.',
+  'recommend.pluginCompat.schedule': 'Hằng ngày lúc 10:00',
+  'recommend.pluginCompat.prompt': 'Tạo một tác vụ tự động có tên "Kiểm tra tương thích plugin": mỗi ngày lúc 10:00, kiểm tra xem có phiên bản DSH mới không; nếu có, đọc hướng dẫn nâng cấp của phiên bản đó, kiểm tra xem từng plugin không chính thức hoặc plugin tự phát triển mà tôi đã cài đặt có bị ảnh hưởng không, và liệt kê những gì cần thay đổi và cách thay đổi.',
+  'recommend.topicTracking.title': 'Theo dõi chủ đề và bài báo',
+  'recommend.topicTracking.description': 'Tìm tin tức và các bài báo arXiv mới về những chủ đề đã chọn và liệt kê các ý chính.',
+  'recommend.topicTracking.schedule': 'Hằng ngày lúc 9:00',
+  'recommend.topicTracking.prompt': 'Tạo một tác vụ tự động có tên "Theo dõi chủ đề và bài báo": mỗi ngày lúc 9:00, tìm các bài viết và bài báo arXiv mới về những chủ đề tôi theo dõi và liệt kê một vài ý chính cho mỗi bài. Trước khi tạo, hãy hỏi tôi về chủ đề, từ khóa và nguồn.',
+  'recommend.branchCleanup.title': 'Rà soát branch và worktree',
+  'recommend.branchCleanup.description': 'Rà soát các branch và worktree cục bộ được liên kết với các pull request đã merge hoặc đã đóng.',
+  'recommend.branchCleanup.schedule': 'Thứ Sáu lúc 17:00',
+  'recommend.branchCleanup.prompt': 'Tạo một tác vụ tự động có tên "Rà soát branch và worktree". Mỗi Thứ Sáu lúc 17:00, liệt kê các branch và worktree cục bộ trong workspace hiện tại được liên kết với các pull request đã merge hoặc đã đóng. Báo cáo trạng thái của chúng tại đây và giữ nguyên các branch và worktree.',
+  'recommend.weather.title': 'Thời tiết và đi lại',
+  'recommend.weather.description': 'Thời tiết hôm nay và ba ngày tới, kèm ghi chú khi cần ô hoặc quần áo ấm hơn.',
+  'recommend.weather.schedule': 'Hằng ngày lúc 7:30',
+  'recommend.weather.prompt': 'Tạo một tác vụ tự động có tên "Thời tiết và đi lại": mỗi ngày lúc 7:30, cho tôi biết thời tiết ở thành phố của tôi hôm nay và trong ba ngày tới, đồng thời nêu rõ khi nào tôi nên mang ô, mặc ấm hơn hoặc có thể gặp gián đoạn đi lại. Trước khi tạo, hãy hỏi tôi đang ở thành phố nào.',
+  'recommend.workout.title': 'Kế hoạch tập luyện hằng tuần',
+  'recommend.workout.description': 'Lên kế hoạch tập luyện tuần tới dựa trên mục tiêu và những ngày tập của bạn.',
+  'recommend.workout.schedule': 'Chủ Nhật lúc 20:00',
+  'recommend.workout.prompt': 'Tạo một tác vụ tự động có tên "Kế hoạch tập luyện hằng tuần": mỗi Chủ Nhật lúc 20:00, lên kế hoạch tập luyện cho tôi trong tuần tới dựa trên mục tiêu và những ngày tôi có thể tập, mà không hỏi tôi bất cứ điều gì khi tác vụ chạy. Trước khi tạo, hãy hỏi tôi về mục tiêu, số ngày mỗi tuần tôi có thể tập, những ngày tôi rảnh và nơi tôi tập.',
+} as const
 
 /** Simplified Chinese recommendation copy. */
 export const recommendationZh: Record<keyof typeof recommendationEn, string> = {

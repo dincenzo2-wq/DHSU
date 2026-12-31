@@ -36,6 +36,23 @@ export const en: Record<keyof typeof zh, string> = {
   'dialog.close': 'Close',
   'dialog.commandFailed': 'Could not start the Session export.',
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'menu.copyMarkdown': 'Sao chép Session dưới dạng Markdown',
+  'menu.download': 'Tải xuống nhật ký Session',
+  'menu.feedback': 'Phản hồi',
+  'toast.copied': 'Đã sao chép Session dưới dạng Markdown.',
+  'toast.preparationFailed': 'Không thể đọc Session để sao chép. Hãy thử lại.',
+  'toast.clipboardFailed': 'Không thể ghi vào clipboard. Hãy kiểm tra quyền truy cập clipboard và thử lại.',
+  'dialog.session': 'Session: {sessionId}',
+  'dialog.preparingTitle': 'Đang xuất Session',
+  'dialog.preparingDescription': 'Đang chuẩn bị tệp ZIP chứa Session đã chọn, các Session con và tệp đính kèm.',
+  'dialog.successTitle': 'Đã bắt đầu tải xuống Session',
+  'dialog.successDescription': 'Trình duyệt đang tải xuống tệp ZIP của Session.',
+  'dialog.errorTitle': 'Xuất Session thất bại',
+  'dialog.close': 'Đóng',
+  'dialog.commandFailed': 'Không thể bắt đầu xuất Session.',
+}
 
 /** Stable locale keys consumed by the shared modal. */
 export type SessionLogDownloadKey = keyof typeof zh

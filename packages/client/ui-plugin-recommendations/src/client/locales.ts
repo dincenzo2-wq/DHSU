@@ -68,6 +68,39 @@ export const en = {
   approveBuilds: 'Allow these scripts and retry',
   'install-failed': 'Could not install. Retry, or install it from Connectors in Plugins.',
 } satisfies Record<RecommendationKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  heading: 'Plugin được đề xuất',
+  official: 'Chính thức',
+  detailsFor: 'Xem chi tiết: {title}',
+  'version-error': 'Plugin này không tương thích với phiên bản DSH này. Hãy cập nhật DSH và thử lại.',
+  'management-error': 'Không thể bật plugin. Mở chi tiết để xem lỗi và thử lại.',
+  enable: 'Bật',
+  dismiss: 'Để sau',
+  working: 'Đang xử lý…',
+  scope: 'Khả dụng trong mọi cuộc trò chuyện khi được bật',
+  enabled: 'Đã bật',
+  'already-enabled': 'Đã được chọn trong mục Plugin. Mở chi tiết để kiểm tra trạng thái runtime.',
+  dismissed: 'Đã bị hủy',
+  'restart-required': 'Đã lưu. Khởi động lại DSH để áp dụng.',
+  failed: 'Không thể bật. Hãy thử lại hoặc kiểm tra Plugins.',
+  retry: 'Thử bật lại',
+  unconfirmed: 'Không thể xác nhận plugin đã được bật hay chưa. Hãy thử lại để kiểm tra.',
+  'lookup-failed': 'Không thể tải chi tiết của plugin này. Hãy thử lại.',
+  retryLookup: 'Thử lại',
+  unavailable: 'Không thể bật plugin này lúc này. Hãy kiểm tra Plugins.',
+  unknown: 'Đề xuất này không khả dụng. Hãy mở lại cuộc trò chuyện.',
+  'access-denied': 'Bạn không có quyền thay đổi profile này.',
+  'not-live-root': 'Hãy dùng đề xuất này trong cuộc trò chuyện gốc.',
+  closing: 'Dịch vụ đang tải lại. Hãy thử lại sau ít phút.',
+  transport: 'Không thể xác nhận kết quả. Hãy làm mới và thử lại.',
+  install: 'Cài đặt và bật',
+  installing: 'Đang cài đặt…',
+  connect: 'Kết nối tài khoản',
+  'builds-blocked': 'Các gói này có script cài đặt mà pnpm chưa chạy. Khi được cho phép, script sẽ chạy tại đây với quyền của bạn và quyền này được lưu trong profile này. Chỉ cho phép các gói bạn tin tưởng.',
+  approveBuilds: 'Cho phép các script này và thử lại',
+  'install-failed': 'Không thể cài đặt. Hãy thử lại hoặc cài từ Connectors trong Plugins.',
+} satisfies Record<RecommendationKey, string>
 
 /** Japanese card copy. */
 export const ja = {

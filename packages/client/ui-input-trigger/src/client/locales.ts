@@ -32,6 +32,18 @@ export const en = {
   'crumbs.aria': 'Folder navigation',
   'suggestions.aria': 'Trigger suggestions',
 } satisfies Record<MenuKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'command': 'Lệnh',
+  'skill': 'Skills',
+  'subagent': 'Subagent',
+  'loading': 'Đang tải…',
+  'drill.aria': 'Duyệt thư mục',
+  'drill.hint': 'Duyệt thư mục',
+  'drill.key': 'Tab',
+  'crumbs.aria': 'Điều hướng thư mục',
+  'suggestions.aria': 'Kích hoạt gợi ý',
+} satisfies Record<MenuKey, string>
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {

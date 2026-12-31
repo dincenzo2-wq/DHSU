@@ -10,7 +10,7 @@ import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
 import { EnvironmentController } from './controller.ts'
 import { EnvironmentOption } from './EnvironmentOption.tsx'
 import { EnvironmentRow } from './EnvironmentRow.tsx'
-import { de, en, es, fr, ja, pt, ru, NS, zh } from './locales.ts'
+import { de, en, es, fr, ja, pt, ru, NS, zh, vi } from './locales.ts'
 
 /** Services the option needs before it registers. */
 export const inject = ['remote', 'slots', 'locale']
@@ -26,7 +26,7 @@ const ROW_ID = 'environment.execution'
  * @param ctx - the browser plugin context, whose `remote.environmentOption` namespace is mounted.
  */
 function registerUi(ctx: Context): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'environment: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt, vi }), 'environment: dictionaries')
   const controllers = new Map<SessionId, EnvironmentController>()
   ctx.effect(() => () => {
     for (const controller of controllers.values()) controller.dispose()

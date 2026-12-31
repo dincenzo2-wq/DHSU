@@ -29,7 +29,7 @@ import { OpenPathAction, type OpenPathInjected } from './OpenPathAction.tsx'
 import { FileRouteAction } from './FileRouteAction.tsx'
 import { OpenPathEmptyAction } from './OpenPathEmptyAction.tsx'
 import type { OpenTargetReporter } from './OpenTargetButton.tsx'
-import { en, ja, es, fr, de, ru, pt, NS, zh, type OpenInAppKey } from './locales.ts'
+import { en, ja, es, fr, de, ru, pt, NS, zh, type OpenInAppKey, vi } from './locales.ts'
 import { createOpenInAppToastSource, OpenInAppToast } from './open-toast.tsx'
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
@@ -56,7 +56,7 @@ export const inject = ['contextMenus', 'sidebarRight', 'sidebarRightTabs', 'sess
 export function apply(ctx: ClientContext): void {
   const controller = new OpenInAppController()
   void controller.load()
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'open-in-app: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt, vi }), 'open-in-app: dictionaries')
   const t = ctx.locale.bind(NS)
   const paths = new OpenInAppPathController(ctx.remote, () => ({
     viewer: t('app.androidViewer'),

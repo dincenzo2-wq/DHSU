@@ -54,6 +54,31 @@ export const en = {
   'action.edit': 'Edit goal',
   'action.clear': 'Clear goal',
 } satisfies Record<GoalKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'dialog.goal': 'Mục tiêu',
+  'dialog.create': 'Đặt mục tiêu',
+  'dialog.description': 'Mục tiêu định hướng cuộc trò chuyện này. Công việc tạm dừng khi đạt giới hạn vòng.',
+  'dialog.cancel': 'Hủy',
+  'dialog.placeholder': 'Mô tả nhiệm vụ và cách xác minh',
+  'dialog.rounds': 'Giới hạn vòng',
+  'dialog.default': 'Mặc định',
+  'dialog.invalid': 'Nhập số nguyên ít nhất là {minimum}.',
+  'dialog.changed': 'Mục tiêu đã thay đổi. Hãy sao chép các chỉnh sửa bạn muốn giữ và mở lại hộp thoại.',
+  'dialog.failure': 'Không thể lưu mục tiêu. Kiểm tra mục tiêu hiện tại và thử lại.',
+  'phase.active': 'Mục tiêu đang thực hiện',
+  'phase.active.disarmed': 'Mục tiêu không hoạt động',
+  'phase.paused': 'Mục tiêu tạm dừng',
+  'phase.blocked': 'Mục tiêu bị chặn',
+  'objective.aria': 'Nội dung mục tiêu',
+  'commandInput.aria': 'Nhập lệnh',
+  'action.save': 'Lưu mục tiêu',
+  'action.cancel': 'Hủy chỉnh sửa',
+  'action.pause': 'Tạm dừng mục tiêu',
+  'action.resume': 'Tiếp tục mục tiêu',
+  'action.edit': 'Chỉnh sửa mục tiêu',
+  'action.clear': 'Xoá mục tiêu',
+} satisfies Record<GoalKey, string>
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {

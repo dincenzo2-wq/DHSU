@@ -46,6 +46,22 @@ export const en: Record<DirectoryBrowserLocaleKey, string> = {
   'browser.truncated': 'Too many folders to list; only the beginning is shown.',
   'browser.showHidden': 'Show hidden files',
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'browser.title': 'Chọn thư mục',
+  'browser.home': 'Thư mục chính',
+  'browser.newFolder': 'Thư mục mới',
+  'browser.folderName': 'Tên thư mục',
+  'browser.createIn': 'Thư mục mới trong "{name}"',
+  'browser.untitledFolder': 'Thư mục chưa đặt tên',
+  'browser.create': 'Tạo',
+  'browser.cancel': 'Hủy',
+  'browser.open': 'Mở',
+  'browser.editPath': 'Sửa đường dẫn',
+  'browser.loading': 'Đang tải…',
+  'browser.truncated': 'Quá nhiều thư mục để liệt kê; chỉ hiển thị phần đầu.',
+  'browser.showHidden': 'Hiện tệp ẩn',
+}
 
 /** Japanese dictionary. */
 export const ja: Record<DirectoryBrowserLocaleKey, string> = {

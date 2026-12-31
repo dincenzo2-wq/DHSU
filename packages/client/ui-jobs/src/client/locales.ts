@@ -60,6 +60,34 @@ export const en: Record<JobKey, string> = {
   'terminal.expand': 'Show {n} more lines',
   'terminal.expandAria': 'Expand {n} collapsed output lines',
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'list.aria': 'Tác vụ nền',
+  'hover.title.bash': 'Tác vụ Bash',
+  'hover.title.pwsh': 'Tác vụ PowerShell',
+  'hover.title.other': 'Tác vụ {kind}',
+  'status.running': 'đang chạy',
+  'status.stopping': 'đang dừng',
+  'status.completed': 'đã hoàn tất',
+  'status.killed': 'đã hủy',
+  'status.failed': 'thất bại',
+  'output.gap': '… output trước đó đã bị bỏ qua …',
+  'output.error': 'luồng output trực tiếp bị gián đoạn: {error}',
+  'terminal.signal': 'tín hiệu {signal}',
+  'terminal.exitCode': 'mã thoát {code}',
+  'terminal.noExitCode': 'không có mã thoát',
+  'terminal.commandLine': 'Dòng lệnh {n}',
+  'terminal.running': 'đang chạy',
+  'terminal.failed': 'thất bại',
+  'terminal.done': 'xong',
+  'terminal.copy': 'Sao chép',
+  'terminal.copied': 'Đã sao chép',
+  'terminal.noOutput': '(không có output)',
+  'terminal.collapse': 'Thu gọn',
+  'terminal.collapseAria': 'Thu gọn đầu ra',
+  'terminal.expand': 'Hiển thị thêm {n} dòng',
+  'terminal.expandAria': 'Mở rộng {n} dòng output đã thu gọn',
+}
 
 /** Key domain of the `job` namespace (zh is the source of truth). */
 export type JobKey = keyof typeof zh

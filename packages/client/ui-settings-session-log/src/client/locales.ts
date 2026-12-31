@@ -5,6 +5,13 @@ export const en = {
   saved: 'Preference saved',
   failed: 'Could not save preference',
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  title: 'Tải lên nhật ký phiên khi dùng API mô hình chính thức',
+  description: 'Giúp cải thiện mô hình và sản phẩm DeepSeek.',
+  saved: 'Đã lưu tùy chọn',
+  failed: 'Không thể lưu tùy chọn',
+}
 
 /** Chinese preference copy. */
 export const zh: Record<keyof typeof en, string> = {

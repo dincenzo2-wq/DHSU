@@ -1,4 +1,4 @@
-import { zoomEn, zoomJa, zoomEs, zoomFr, zoomDe, zoomRu, zoomPt, zoomZh } from '../zoom-locales.ts'
+import { zoomEn, zoomVi, zoomJa, zoomEs, zoomFr, zoomDe, zoomRu, zoomPt, zoomZh } from '../zoom-locales.ts'
 
 /** Copy owned by the PDF renderer. */
 export const zh = {
@@ -39,6 +39,24 @@ export const en = {
   workerFailed: 'The PDF rendering process could not continue. Please retry.',
   unsupported: 'PDF preview requires the complete file contents.',
   retry: 'Retry',
+} satisfies Record<PdfLocaleKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  ...zoomVi,
+  title: 'PDF',
+  pageImage: 'Trang PDF {page}',
+  pageFailed: 'Không thể hiển thị trang PDF {page}',
+  viewFailedPages: 'Số trang không thể hiển thị: {count}. Nhấp để xem.',
+  failedPagesTitle: 'Các trang không thể hiển thị',
+  failedPagesDescription: 'Không thể kết xuất các trang này. Các trang khác vẫn khả dụng.',
+  failedPagesCount: 'Số trang: {count}',
+  closeDetails: 'Đóng chi tiết trang',
+  loading: 'Đang hiển thị tài liệu...',
+  failed: 'Không thể hiển thị PDF: {message}',
+  password: 'PDF này yêu cầu mật khẩu; không hỗ trợ xem trước tệp được bảo vệ bằng mật khẩu.',
+  workerFailed: 'Quá trình kết xuất PDF không thể tiếp tục. Vui lòng thử lại.',
+  unsupported: 'Xem trước PDF yêu cầu toàn bộ nội dung tệp.',
+  retry: 'Thử lại',
 } satisfies Record<PdfLocaleKey, string>
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {

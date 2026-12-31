@@ -426,8 +426,9 @@ describe('ui-schedule browser half', () => {
       expect(chip.taskBindings).toBe(body.taskBindings)
       expect(chip.hooks.catalog).toBe(body.hooks.catalog)
       const panel = injectedFace(ctx.slots.entries('main')[0]!, undefined as never) as TaskManagerInjected
-      expect(Object.keys(managerLocales).sort()).toEqual(['de', 'en', 'es', 'fr', 'ja', 'pt', 'ru', 'zh'])
-      // The locale catalog needs definitions before these dictionaries can be selected.
+      expect(Object.keys(managerLocales).sort()).toEqual(['de', 'en', 'es', 'fr', 'ja', 'pt', 'ru', 'vi', 'zh'])
+      // The locale catalog needs definitions before these dictionaries can be selected
+      // (vi ships with the locale plugin itself).
       for (const id of ['ja', 'es', 'fr', 'de', 'ru', 'pt']) {
         ctx.effect(() => ctx.locale.addLanguage({ id, label: id, fallback: 'en' }))
       }
@@ -439,7 +440,7 @@ describe('ui-schedule browser half', () => {
           prompt: dictionary['host.createPrompt'], whenDraftExists: 'append',
         })
       }
-      expect(startSession).toHaveBeenCalledTimes(8)
+      expect(startSession).toHaveBeenCalledTimes(9)
     } finally {
       await fiber.dispose()
       owner()

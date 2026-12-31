@@ -38,6 +38,24 @@ export const en = {
   busy: 'Office preview is busy. Try again shortly.',
   changed: 'The file changed while being read. Reopen the preview.',
 } satisfies Record<OfficePreviewKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  title: 'Tài liệu Office',
+  loading: 'Đang hiển thị tài liệu...',
+  retry: 'Thử lại',
+  viewMissingFonts: 'Thiếu phông chữ: {count}. Nhấp để xem.',
+  missingFontsTitle: 'Phông chữ bị thiếu',
+  missingFontsDescription: 'Các phông chữ này không khả dụng cho bản xem trước. Văn bản và bố cục có thể khác với tài liệu gốc.',
+  missingFontsCount: 'Phông chữ: {count}',
+  closeDetails: 'Đóng chi tiết phông chữ',
+  unavailable: 'Không thể xem trước Office. Hãy bật dịch vụ xem trước tài liệu trên máy tính đang chạy DeepSeek Harness.',
+  invalid: 'Không thể xem trước tệp Office này. Tệp có thể bị hỏng, được bảo vệ bằng mật khẩu hoặc có phần mở rộng sai.',
+  tooLarge: 'Tệp Office hoặc PDF đã chuyển đổi vượt quá giới hạn kích thước xem trước. Hãy giảm kích thước tệp hoặc điều chỉnh cấu hình xem trước.',
+  failed: 'Quá trình chuyển đổi Office không tạo ra PDF khả dụng. Hãy kiểm tra tệp và thử lại.',
+  timeout: 'Quá trình chuyển đổi Office đã hết thời gian chờ. Hãy thử lại.',
+  busy: 'Xem trước Office đang bận. Hãy thử lại sau.',
+  changed: 'Tệp đã thay đổi trong khi đang đọc. Hãy mở lại bản xem trước.',
+} satisfies Record<OfficePreviewKey, string>
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {

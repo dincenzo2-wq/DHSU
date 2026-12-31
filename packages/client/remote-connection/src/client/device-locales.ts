@@ -296,5 +296,41 @@ const pt: Record<DeviceLocaleKey, string> = {
   'logout.device-required': 'Este navegador precisa ser reconhecido para encerrar a sessão de {name}',
 }
 
+const vi: Record<DeviceLocaleKey, string> = {
+  title: 'Quản lý thiết bị',
+  list: 'Thiết bị',
+  order: 'Thiết bị hiện tại đã xác nhận xếp trước, còn lại theo đăng nhập gần nhất; thiết bị chưa có bản ghi đăng nhập xếp cuối.',
+  loading: 'Đang tải thiết bị',
+  loadFailed: 'Không tải được danh sách thiết bị',
+  reload: 'Tải lại',
+  current: 'Thiết bị này',
+  phone: 'Thiết bị di động',
+  desktop: 'Ứng dụng desktop',
+  browser: 'Trình duyệt',
+  unknownDevice: 'Thiết bị không xác định',
+  browserOnPlatform: '{browser} trên {platform}',
+  kindOnPlatform: '{kind} trên {platform}',
+  recent: 'Đăng nhập gần nhất',
+  live: 'Trực tuyến',
+  pairing: 'Đang ghép đôi',
+  waitingForConnection: 'Đang chờ kết nối',
+  disconnected: 'Ngoại tuyến',
+  unknownPresence: 'Trạng thái kết nối không xác định',
+  logout: 'Đăng xuất',
+  'confirm.logout': 'Đăng xuất trên {name}?',
+  'impact.logout': 'Thiết bị này sẽ cần đăng nhập lại để kết nối.',
+  actionFor: '{action} trên {name}',
+  'logout.completed': 'Đã đăng xuất các phiên liên quan trên {name}',
+  'logout.partial': 'Chỉ một số phiên trên {name} được đăng xuất',
+  'logout.failed': 'Không đăng xuất được tất cả phiên trên {name}',
+  'logout.unknown': 'Không xác nhận được kết quả đăng xuất trên {name}',
+  'logout.not-found': '{name} không còn trong danh sách thiết bị',
+  'logout.in-progress': 'Đăng xuất trên {name} đang được thực hiện',
+  'logout.no-known-issuer': 'Không tìm thấy phiên đăng nhập nào liên quan đến {name}',
+  'logout.unsupported': '{name} không hỗ trợ đăng xuất từ xa',
+  'logout.current-device': 'Dùng thiết bị khác để đăng xuất {name}',
+  'logout.device-required': 'Cần nhận diện trình duyệt này trước khi có thể đăng xuất {name}',
+}
+
 /** Dictionaries for the device section's locale registration. */
-export const deviceLocales = { en, zh, ja, es, fr, de, ru, pt }
+export const deviceLocales = { en, zh, ja, es, fr, de, ru, pt, vi }

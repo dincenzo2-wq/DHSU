@@ -23,7 +23,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-settings-memory/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type {} from '@deepseek-ai/dsh-api-workspace-controller/client'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { en, zh, type ModeMaterialsKey } from './locales.ts'
+import { en, zh, type ModeMaterialsKey, vi } from './locales.ts'
 import { ReverseMaterials, SecurityMaterials, WritingMaterials } from './ModeMaterials.tsx'
 import type {
   MandateField, MandateSettings, MandateSnapshot, MaterialsFailure, MaterialsState, ModeMaterialsInjected,
@@ -153,7 +153,7 @@ export function apply(ctx: ClientContext): void {
   }
   const injected = (): ModeMaterialsInjected => operations
 
-  ctx.effect(() => ctx.locale.register('settings.modeDossiers', { zh, en }), 'mode-dossiers: dictionaries')
+  ctx.effect(() => ctx.locale.register('settings.modeDossiers', { zh, en, vi }), 'mode-dossiers: dictionaries')
 
   const panels = [
     { id: 'security', order: 10, component: SecurityMaterials },

@@ -28,6 +28,18 @@ export const en = {
   rememberChoice: 'Remember my choice',
   rememberChoiceForApp: 'Remember my choice for this app',
 } satisfies Record<ApprovalKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  waiting: 'Đang chờ phê duyệt',
+  'detail.aria': 'Chi tiết phê duyệt',
+  escalation: 'Công cụ {toolName} yêu cầu thực thi đặc quyền',
+  reject: 'Từ chối',
+  rejectCountdown: 'Từ chối ({seconds}s)',
+  allow: 'Cho phép',
+  allowOnce: 'Cho phép một lần',
+  rememberChoice: 'Ghi nhớ lựa chọn của tôi',
+  rememberChoiceForApp: 'Ghi nhớ lựa chọn của tôi cho ứng dụng này',
+} satisfies Record<ApprovalKey, string>
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {

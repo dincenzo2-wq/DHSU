@@ -23,6 +23,21 @@ export const en: Record<AgentLoopSettingsLocaleKey, string> = {
   saveFailed: 'The deployment did not accept these values; they were left for you to correct.',
   invalidNumber: 'Enter a number, or leave blank to use the default.',
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  title: 'Vòng lặp Agent',
+  description: 'Kiểm soát cách Agent gửi các lệnh gọi công cụ.',
+  maxParallel: 'Lệnh gọi công cụ song song',
+  maxParallelHint: 'Giới hạn trên cho số lệnh gọi an toàn song song chạy cùng lúc trong một bước.',
+  overridden: 'Đã ghi đè',
+  reset: 'Đặt lại về mặc định',
+  readOnly: 'Bản triển khai này lưu cài đặt ở chế độ chỉ đọc.',
+  unavailable: 'Plugin này chưa được tải nên hiện không thể cấu hình.',
+  save: 'Lưu',
+  saving: 'Đang lưu…',
+  saveFailed: 'Bản triển khai không chấp nhận các giá trị này; chúng được giữ lại để bạn sửa.',
+  invalidNumber: 'Nhập một số, hoặc để trống để dùng mặc định.',
+}
 
 /** Simplified Chinese copy. */
 export const zh: Record<AgentLoopSettingsLocaleKey, string> = {

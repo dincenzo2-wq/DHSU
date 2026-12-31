@@ -70,6 +70,37 @@ export const en: Record<ReadAloudKey, string> = {
   'sample.unavailable': 'The sample could not be played. Speech synthesis is unavailable right now',
   'sample.credential': 'The sample could not be played. Check your DeepSeek sign-in, API key, or balance',
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'read': 'Đọc to',
+  'stop': 'Dừng đọc',
+  'notice.no-text': 'Phản hồi này không có văn bản để đọc to',
+  'notice.failed': 'Quá trình đọc bị gián đoạn. Chọn Đọc to lần nữa để tiếp tục',
+  'notice.rate-limited': 'Quá nhiều yêu cầu tổng hợp giọng nói. Chọn Đọc to lần nữa sau giây lát để tiếp tục',
+  'notice.service-unavailable': 'Tổng hợp giọng nói hiện không khả dụng. Chọn Đọc to lần nữa sau giây lát để tiếp tục',
+  'notice.timeout': 'Tổng hợp giọng nói đã hết thời gian chờ. Chọn Đọc to lần nữa để tiếp tục',
+  'notice.service-error': 'Tổng hợp giọng nói thất bại. Chọn Đọc to lần nữa để tiếp tục',
+  'notice.sign-in-required': 'Đọc to yêu cầu đăng nhập tài khoản DeepSeek hoặc API key',
+  'notice.api-key-invalid': 'API key DeepSeek không hợp lệ. Hãy thay thế trong cài đặt mô hình',
+  'notice.quota-exceeded': 'Số dư DeepSeek của bạn quá thấp để tiếp tục đọc',
+  'notice.text-rejected': 'Không thể đọc to nội dung này',
+  'settings.signInRequired': 'Đăng nhập vào DeepSeek hoặc cấu hình API key để hiển thị nút Đọc to dưới các phản hồi',
+  'settings.signIn': 'Đăng nhập DeepSeek',
+  'settings.unavailable': 'Tổng hợp giọng nói chưa sẵn sàng, vì vậy chưa thể đọc to phản hồi',
+  'settings.billing': 'Đọc to sử dụng tổng hợp giọng nói đám mây của DeepSeek, tính phí theo từng ký tự được gửi vào tài khoản DeepSeek hoặc API key của bạn. Một phản hồi được gửi từng đoạn một, và khi dừng đọc sẽ không gửi thêm đoạn nào.',
+  'settings.languages': 'Tính năng đọc hỗ trợ tiếng Quan Thoại, tiếng Quảng Đông, tiếng Anh, tiếng Nhật, tiếng Hàn, tiếng Mã Lai, tiếng Ả Rập, tiếng Indonesia, tiếng Thái và tiếng Việt. Ngôn ngữ được nhận diện từ văn bản của phản hồi.',
+  'settings.guide': 'Hướng dẫn tổng hợp giọng nói',
+  'settings.guideUrl': 'https://api-docs.deepseek.com/guides/tts',
+  'settings.voice': 'Giọng đọc',
+  'settings.sample': 'Nghe thử',
+  'settings.sampleStop': 'Dừng',
+  'settings.sampleLanguage': 'en',
+  'settings.voiceFailed': 'Không thể lưu giọng đọc. Hãy thử lại sau giây lát',
+  'voice.stella': 'Stella (nữ)',
+  'voice.tide': 'Tide (nam)',
+  'sample.unavailable': 'Không thể phát mẫu. Tổng hợp giọng nói hiện không khả dụng',
+  'sample.credential': 'Không thể phát mẫu. Hãy kiểm tra đăng nhập DeepSeek, API key hoặc số dư của bạn',
+}
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {

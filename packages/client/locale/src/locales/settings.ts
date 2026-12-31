@@ -12,6 +12,10 @@ export type SettingsLocaleKey = keyof typeof zh
 export const en = {
   'language.title': 'Language',
 } satisfies Record<SettingsLocaleKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'language.title': 'Ngôn ngữ',
+} satisfies Record<SettingsLocaleKey, string>
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {

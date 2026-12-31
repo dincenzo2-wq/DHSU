@@ -16,6 +16,24 @@ export const en = {
   'pairing.unavailable': 'This request is no longer awaiting approval',
   'pairing.failed': 'Could not confirm your decision. Refresh the list before trying again.',
 } as const
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'pairing.title': 'Yêu cầu ghép nối',
+  'pairing.description': 'Mở ứng dụng này trên thiết bị khác và gửi yêu cầu ghép nối. So sánh mã trước khi phê duyệt.',
+  'pairing.permission': 'Phê duyệt sẽ cấp cho trình duyệt đó toàn quyền truy cập ứng dụng này, bao gồm cả việc phê duyệt thiết bị khác.',
+  'pairing.code': 'Mã ghép nối',
+  'pairing.sourceIp': 'IP nguồn',
+  'pairing.sourceIpUnknown': 'Không rõ',
+  'pairing.approve': 'Phê duyệt',
+  'pairing.deny': 'Từ chối',
+  'pairing.retry': 'Thử lại',
+  'pairing.loading': 'Đang tải yêu cầu ghép nối',
+  'pairing.readFailed': 'Không thể tải yêu cầu. Thử lại để làm mới danh sách.',
+  'pairing.approved': 'Đã phê duyệt yêu cầu',
+  'pairing.denied': 'Đã từ chối yêu cầu',
+  'pairing.unavailable': 'Yêu cầu này không còn chờ phê duyệt',
+  'pairing.failed': 'Không thể xác nhận quyết định của bạn. Làm mới danh sách trước khi thử lại.',
+} as const
 
 /** Keys shared by the pairing dictionaries. */
 export type PairingLocaleKey = keyof typeof en

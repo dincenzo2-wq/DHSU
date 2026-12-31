@@ -11,6 +11,14 @@ export const en: Record<PluginsSettingsLocaleKey, string> = {
   tabs: 'Plugin views',
   empty: 'This deployment exposes no plugin views.',
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  nav: 'Plugin',
+  title: 'Plugin',
+  intro: 'Cài đặt, bật và cấu hình plugin.',
+  tabs: 'Chế độ xem plugin',
+  empty: 'Bản triển khai này không cung cấp chế độ xem plugin nào.',
+}
 
 /** Simplified Chinese copy. */
 export const zh: Record<PluginsSettingsLocaleKey, string> = {

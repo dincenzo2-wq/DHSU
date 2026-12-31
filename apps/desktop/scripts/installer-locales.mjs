@@ -56,7 +56,7 @@ export function readInstallerLocales(directory = defaultDirectory) {
       }
     }
   }
-  return locales.filter(locale => locale.id === 'en_US' || locale.id === 'zh_CN')
+  return locales.filter(locale => locale.id === 'en_US' || locale.id === 'zh_CN' || locale.id === 'vi_VN')
 }
 
 /**

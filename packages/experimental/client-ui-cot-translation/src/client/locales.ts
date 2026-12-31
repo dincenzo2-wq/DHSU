@@ -23,6 +23,42 @@ export const en = {
   saveFailed: 'The deployment did not accept these values; they were left for you to correct.', save: 'Save', saving: 'Saving…',
   copy: 'Copy', copied: 'Copied', codeTitle: 'Code block', wrap: 'Wrap lines', unwrap: 'Unwrap lines', footnotes: 'Footnotes',
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  provider: 'Dịch vụ dịch thuật',
+  google: 'Google',
+  bing: 'Bing',
+  selectedModel: 'Mô hình đã chọn',
+  providerUnavailableOption: '{provider} — không khả dụng',
+  providerUnavailable: 'Dịch vụ mô hình đang bị tắt. Chọn Bing hoặc Google, hoặc bật dịch vụ mô hình.',
+  modelFailed: 'Dịch bằng mô hình thất bại. Đang hiển thị bản gốc. Kiểm tra thông tin xác thực và mô hình dịch trong cordis.patch.yml.',
+  modelNotice: 'Mỗi đoạn chưa được lưu đệm sẽ được gửi trong một yêu cầu riêng đến mô hình dịch bạn chọn trên trang này. Nhà cung cấp mô hình có thể tính phí cho các yêu cầu này. Khi mở lại phần suy nghĩ, kết quả đã lưu sẽ được dùng lại nếu văn bản, ngôn ngữ, mô hình và cài đặt yêu cầu khớp nhau.',
+  modelHint: 'Cài đặt mô hình dịch chỉ có hiệu lực sau khi bạn chọn “{selectedModel}” làm dịch vụ dịch và lưu.',
+  anonymousNotice: 'Bing và Google không cần đăng nhập dịch vụ dịch hay API key. Các endpoint ẩn danh của chúng có thể từ chối hoặc giới hạn yêu cầu.',
+  targetLanguage: 'Ngôn ngữ đích',
+  targetLanguageHint: 'auto sẽ theo ngôn ngữ giao diện; mã ngôn ngữ như zh, en và ja cũng hoạt động.',
+  privacy: 'Phần suy nghĩ được mở rộng sẽ được gửi đến dịch vụ đã chọn. Nội dung này có thể chứa mã riêng tư hoặc chi tiết cuộc trò chuyện.',
+  translation: 'Xem bản dịch',
+  original: 'Xem bản gốc',
+  retry: 'Thử lại',
+  failed: 'Dịch thất bại. Đang hiển thị bản gốc.',
+  translating: 'Đang dịch phần suy nghĩ',
+  invalidProvider: 'Chọn một dịch vụ dịch.',
+  invalidLanguage: 'Nhập auto hoặc mã ngôn ngữ, chẳng hạn như zh, en hoặc ja.',
+  overridden: 'Đã ghi đè',
+  reset: 'Đặt lại về mặc định',
+  unavailable: 'Tùy chọn dịch không khả dụng.',
+  readOnly: 'Bản triển khai này lưu cài đặt ở chế độ chỉ đọc.',
+  saveFailed: 'Bản triển khai không chấp nhận các giá trị này; chúng được giữ lại để bạn sửa.',
+  save: 'Lưu',
+  saving: 'Đang lưu…',
+  copy: 'Sao chép',
+  copied: 'Đã sao chép',
+  codeTitle: 'Khối mã',
+  wrap: 'Ngắt dòng',
+  unwrap: 'Bỏ ngắt dòng',
+  footnotes: 'Chú thích',
+}
 
 /** Locale dictionary key union. */
 export type CotTranslationKey = keyof typeof en

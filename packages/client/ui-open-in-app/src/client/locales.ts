@@ -110,6 +110,41 @@ export const en: Record<OpenInAppKey, string> = {
   'app.androidViewer': 'Built-in viewer',
   'app.androidExternal': 'Other app…',
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'menu.openIn': 'Mở trong',
+  'menu.openInSidebar': 'Mở trong thanh bên',
+  'menu.openInFloat': 'Mở trong bảng nổi',
+  'menu.finder': 'Hiển thị trong Finder',
+  'menu.reveal': 'Hiển thị trong thư mục',
+  'menu.defaultApp': 'Mở bằng ứng dụng mặc định',
+  'menu.external': 'Mở trong trình duyệt ngoài',
+  'menu.copyLink': 'Sao chép địa chỉ liên kết',
+  'menu.copyPath': 'Sao chép đường dẫn tệp',
+  'menu.copyDirectoryPath': 'Sao chép đường dẫn thư mục',
+  'menu.copied': 'Đã sao chép',
+  'menu.copyFailed': 'Không thể sao chép. Hãy kiểm tra nội dung còn khả dụng rồi thử lại.',
+  'open.title': 'Mở trong {app}',
+  'path.appDefault': '{app} (mặc định)',
+  'path.appsError': 'Không thể tải ứng dụng',
+  'shortcut.busy': 'Đang mở workspace',
+  'shortcut.unavailable': 'Workspace hiện tại hoặc ứng dụng cục bộ không khả dụng',
+  'open.tooltip': 'Mở cục bộ',
+  'path.open': 'Mở',
+  'path.more': 'Cách mở khác',
+  'path.reveal': 'Hiển thị vị trí tệp',
+  'path.opened': 'Đã mở trên thiết bị khác',
+  'path.revealed': 'Đã hiển thị vị trí tệp trên thiết bị khác',
+  'path.openError': 'Không thể mở. Hãy thử lại.',
+  'path.revealError': 'Không thể hiển thị vị trí tệp. Hãy thử lại.',
+  ...PRODUCT_NAMES,
+  'app.finder': 'Finder',
+  'app.explorer': 'File Explorer',
+  'app.filemanager': 'Files',
+  'app.terminal': 'Terminal',
+  'app.androidViewer': 'Trình xem tích hợp',
+  'app.androidExternal': 'Ứng dụng khác…',
+}
 
 /** Key domain of the `open-in-app` namespace (zh is the source of truth). */
 export type OpenInAppKey = keyof typeof zh

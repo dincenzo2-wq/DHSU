@@ -5,6 +5,11 @@ export const en = {
   denied: 'Auto review denied this call.',
   deniedWithReason: (reason: string): string => `Auto review denied this call: ${reason}`,
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  denied: 'Tự động duyệt đã từ chối lệnh gọi này.',
+  deniedWithReason: (reason: string): string => `Auto review denied this call: ${reason}`,
+}
 
 /** Chinese approval messages. */
 export const zh = {

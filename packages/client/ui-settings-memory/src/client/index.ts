@@ -15,7 +15,7 @@ import type {} from '@deepseek-ai/dsh-api-remotes/client'
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import { MemoryManager, MemoryRow, MemoryToast } from './MemoryRow.tsx'
 import { createMemoryController, type MemoryDraftSeed } from './memory-controller.ts'
-import { en, zh, type MemorySettingsLocaleKey } from './locales.ts'
+import { en, zh, type MemorySettingsLocaleKey, vi } from './locales.ts'
 
 export type { MemoryRowProps } from './MemoryRow.tsx'
 export type { MemoryDraft, MemoryDraftSeed, MemoryErrorKey, MemoryRowFace, MemoryRowState } from './memory-controller.ts'
@@ -52,7 +52,7 @@ export const inject = ['slots', 'locale', 'remote', 'remote.memory']
  * @param ctx - the browser plugin context.
  */
 export function apply(ctx: ClientContext): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'ui-settings-memory: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { zh, en, vi }), 'ui-settings-memory: dictionaries')
   const controller = createMemoryController(ctx)
   ctx.on('memory/open-manager', (mode, workspace, seed) => { void controller.showManager(mode, workspace, seed) })
   ctx.slots.inject('shell.overlay', () => ctx.slots.register({ name: 'shell.overlay', id: 'memory-manager',

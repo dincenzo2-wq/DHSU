@@ -74,6 +74,41 @@ export const en = {
   'plan.decline': 'Refuse',
   'plan.discuss': 'Request changes',
 } satisfies Record<QuestionKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'error.incomplete': 'Vui lòng hoàn thành câu hỏi này trước.',
+  'error.unanswered': 'Vui lòng chọn một tùy chọn hoặc nhập câu trả lời tùy chỉnh.',
+  'error.unavailable': 'Không thể gửi ngay lúc này; hãy thử lại sau giây lát.',
+  'error.resubmit': 'Câu trả lời chưa đến trước khi công việc tiếp tục; hãy gửi lại.',
+  'status.sent': 'Đã gửi trả lời; không thể đóng bảng điều khiển.',
+  'wait.takeTime': 'Cứ từ từ',
+  'wait.countdown': 'Tiếp tục sau {seconds}s',
+  'wait.rejectCountdown': 'Từ chối sau {seconds}s',
+  'wait.paused': 'Đã tạm dừng · còn {seconds}s',
+  'wait.held': 'Đang chờ bạn trả lời',
+  'wait.continued': 'Công việc đã tiếp tục — bạn vẫn có thể trả lời',
+  'review.status': 'Đã trả lời',
+  'review.skipped': 'Câu hỏi này đã bị bỏ qua.',
+  'reply.label': 'Câu hỏi và câu trả lời',
+  'reply.answerLabel': 'Trả lời: ',
+  'reply.skipped': 'Đã bỏ qua',
+  'nav.prev': 'Câu hỏi trước',
+  'nav.next': 'Câu hỏi tiếp theo',
+  'nav.minimize': 'Thu gọn thẻ câu hỏi',
+  'nav.maximize': 'Mở rộng thẻ câu hỏi',
+  'nav.cancel': 'Bỏ qua tất cả câu hỏi',
+  'nav.close': 'Đóng bảng điều khiển — mở lại từ lệnh gọi công cụ',
+  'text.expand': 'Mở rộng',
+  'text.collapse': 'Thu gọn',
+  'option.recommended': 'Đề xuất',
+  'custom.placeholder': 'Nhập câu trả lời của bạn',
+  'action.skip': 'Bỏ qua',
+  'action.next': 'Tiếp theo',
+  'plan.header': 'Xem xét kế hoạch',
+  'plan.approve': 'Phê duyệt',
+  'plan.decline': 'Từ chối',
+  'plan.discuss': 'Yêu cầu thay đổi',
+} satisfies Record<QuestionKey, string>
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {

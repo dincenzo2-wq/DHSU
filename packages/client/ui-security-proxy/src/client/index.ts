@@ -15,7 +15,7 @@ import { SecurityProxyController, type SecurityProxyPort } from './controller.ts
 import { SecurityProxySection } from './SecurityProxySection.tsx'
 import { SecurityProxyBanner } from './SecurityProxyBanner.tsx'
 import type { SecurityProxyInjected } from './SecurityProxySection.tsx'
-import { en, zh, type SecurityProxyKey } from './locales.ts'
+import { en, zh, type SecurityProxyKey, vi } from './locales.ts'
 
 export type { SecurityProxyInjected } from './SecurityProxySection.tsx'
 export type { SecurityProxyKey } from './locales.ts'
@@ -40,7 +40,7 @@ async function unwrap<T>(request: Promise<RemoteResult<T>>): Promise<T> {
  * @param ctx - client plugin context.
  */
 export function apply(ctx: Context): void {
-  ctx.effect(() => ctx.locale.register('settings.securityProxy', { en, zh }), 'security-proxy: dictionaries')
+  ctx.effect(() => ctx.locale.register('settings.securityProxy', { en, zh, vi }), 'security-proxy: dictionaries')
 
   ctx.inject(['remote.securityProxy', 'fileActions'], (scope) => {
     const port: SecurityProxyPort = {

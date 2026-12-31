@@ -44,6 +44,21 @@ export const en: Record<EnvironmentLocaleKey, string> = {
   refusedUse: 'Couldn’t use {host}, and this Session can’t change where its tool calls run. Start a new Session to choose an execution environment.',
   refusedLocal: 'Couldn’t return to the local machine. This Session can’t change where its tool calls run. Start a new Session.',
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  label: 'Máy cục bộ',
+  current: 'Lệnh gọi tool chạy trên {host} trong {cwd}',
+  stale: 'Môi trường không còn khả dụng',
+  tipLocal: 'Lệnh gọi tool chạy trên máy cục bộ',
+  tipHost: 'Lệnh gọi tool chạy trên {host} trong {cwd}. Cây tệp, terminal và diff trong cửa sổ này vẫn hiển thị dự án trên máy cục bộ.',
+  tipStale: 'Lệnh gọi tool chạy trên {handle} trong {cwd}. Host này không còn liệt kê môi trường đó.',
+  unreachable: 'Không thể kết nối tới {host}. Kiểm tra xem máy có đang chạy và truy cập được không.',
+  switchFailed: 'Không thể dùng {host}. {message}',
+  localFailed: 'Không thể quay lại máy cục bộ. {message}',
+  localUnavailable: 'Không thể quay lại máy cục bộ. Host này không thể ghi lại nơi các lệnh gọi tool chạy.',
+  refusedUse: 'Không thể dùng {host}, và Session này không thể thay đổi nơi các lệnh gọi tool của nó chạy. Hãy bắt đầu Session mới để chọn môi trường thực thi.',
+  refusedLocal: 'Không thể quay lại máy cục bộ. Session này không thể thay đổi nơi các lệnh gọi tool của nó chạy. Hãy bắt đầu Session mới.',
+}
 
 /** Japanese dictionary. */
 export const ja: Record<EnvironmentLocaleKey, string> = {

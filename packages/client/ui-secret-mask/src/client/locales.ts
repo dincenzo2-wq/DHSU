@@ -26,6 +26,11 @@ export const en = {
   'secret.reveal': 'Show secret',
   'secret.hide': 'Hide secret',
 } satisfies Record<SecretMaskKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'secret.reveal': 'Hiển thị khóa bí mật',
+  'secret.hide': 'Ẩn khóa bí mật',
+} satisfies Record<SecretMaskKey, string>
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {

@@ -8,6 +8,12 @@ export const en = {
   escalationIn: (mode: string, host: string, directory: string, justification: string): string =>
     `Allow this operation on ${host} in ${directory} with ${mode} permissions: ${justification}`,
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  escalation: (mode: string, justification: string): string => `Allow this operation with ${mode} permissions: ${justification}`,
+  escalationIn: (mode: string, host: string, directory: string, justification: string): string =>
+    `Allow this operation on ${host} in ${directory} with ${mode} permissions: ${justification}`,
+}
 
 /** Chinese escalation messages. */
 export const zh = {

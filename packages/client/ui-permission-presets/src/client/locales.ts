@@ -37,6 +37,21 @@ export const en = {
   'confirm.cancel': 'Cancel',
   'confirm.enable': 'Enable Full access',
 } satisfies Record<PermissionSettingsKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'title': 'Quyền mặc định của phiên',
+  'description': 'Chọn chế độ quyền mặc định cho các phiên mới',
+  'loading': 'Đang tải',
+  'unavailable': 'Không khả dụng',
+  'preset.readOnly': 'Chỉ đọc',
+  'preset.workspaceWrite': 'Ghi vào Workspace',
+  'preset.fullAccess': 'Toàn quyền truy cập',
+  'confirm.title': 'Bật toàn quyền truy cập?',
+  'confirm.description': 'Quyền truy cập đầy đủ cho phép các session mới giảm bước xác nhận và thực hiện nhiều hành động trực tiếp hơn, bao gồm các thao tác nhạy cảm, thay đổi tệp hoặc lệnh bên ngoài. Chỉ sử dụng khi bạn tin tưởng các tác vụ tiếp theo.',
+  'confirm.acknowledge': 'Tôi hiểu rủi ro và muốn tiếp tục',
+  'confirm.cancel': 'Hủy',
+  'confirm.enable': 'Bật toàn quyền truy cập',
+} satisfies Record<PermissionSettingsKey, string>
 
 /** Simplified Chinese dictionary for the current-session popup gate. */
 export const accessZh = {
@@ -83,6 +98,27 @@ export const accessEn = {
   'auto.confirm.description': 'Auto review runs without a sandbox. Before every native tool call and PTC inner call, the same model as the current agent reviews whether to allow it; you approve or reject each call it denies. This feature is experimental, can falsely allow or deny actions, and uses additional tokens.',
   'auto.confirm.acknowledge': 'I understand these risks and want to continue',
   'auto.confirm.enable': 'Enable Auto review',
+} satisfies Record<PermissionAccessKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const accessVi = {
+  'mode': 'Chế độ truy cập, hiện tại: {name}',
+  'sheetTitle': 'Chế độ truy cập',
+  'close': 'Đóng',
+  'preset.readOnly': 'Chỉ đọc',
+  'preset.workspaceWrite': 'Ghi vào Workspace',
+  'preset.fullAccess': 'Toàn quyền truy cập',
+  'confirm.title': 'Bật toàn quyền truy cập?',
+  'confirm.description': 'Quyền truy cập đầy đủ giảm bước xác nhận và cho phép agent thực hiện nhiều hành động trực tiếp hơn, bao gồm các thao tác nhạy cảm, thay đổi tệp hoặc lệnh bên ngoài. Chỉ sử dụng khi bạn tin tưởng tác vụ hiện tại.',
+  'confirm.acknowledge': 'Tôi hiểu rủi ro và muốn tiếp tục',
+  'confirm.cancel': 'Hủy',
+  'confirm.enable': 'Bật toàn quyền truy cập',
+  'auto.label': 'Tự động duyệt',
+  'auto.badge': 'EXP',
+  'auto.description': 'Chạy không có sandbox sau khi một model tương tự xem xét thử nghiệm mọi lệnh gọi tool gốc và lệnh gọi bên trong PTC.',
+  'auto.confirm.title': 'Bật Tự động duyệt (thử nghiệm)?',
+  'auto.confirm.description': 'Tự động duyệt chạy không có sandbox. Trước mỗi lệnh gọi tool gốc và lệnh gọi bên trong PTC, cùng model với agent hiện tại sẽ xem xét có cho phép hay không; bạn phê duyệt hoặc từ chối từng lệnh gọi mà nó từ chối. Tính năng này đang thử nghiệm, có thể cho phép hoặc từ chối hành động sai và sử dụng thêm token.',
+  'auto.confirm.acknowledge': 'Tôi hiểu những rủi ro này và muốn tiếp tục',
+  'auto.confirm.enable': 'Bật Tự động duyệt',
 } satisfies Record<PermissionAccessKey, string>
 
 /** Japanese copy, checked against the English keys. */

@@ -17,6 +17,15 @@ export const zoomEn = {
   zoomFitWidth: 'Fit width',
   zoomValue: '{percent}%',
 } satisfies Record<keyof typeof zoomZh, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const zoomVi = {
+  zoomControls: 'Điều khiển thu phóng',
+  zoomMenu: 'Chọn mức thu phóng',
+  zoomOut: 'Thu nhỏ',
+  zoomIn: 'Phóng to',
+  zoomFitWidth: 'Vừa chiều rộng',
+  zoomValue: '{percent}%',
+} satisfies Record<keyof typeof zoomZh, string>
 
 /** Shared zoom dictionary keys. */
 export type ZoomLocaleKey = keyof typeof zoomZh

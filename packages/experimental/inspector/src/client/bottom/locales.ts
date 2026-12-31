@@ -15,6 +15,14 @@ export const en: Record<keyof typeof zh, string> = {
   resize: 'Resize NodeJS inspector panel',
   frameTitle: 'NodeJS inspector',
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  title: 'Trình kiểm tra NodeJS',
+  toggle: 'Bật/tắt NodeJS inspector',
+  close: 'Thu gọn',
+  resize: 'Thay đổi kích thước bảng NodeJS inspector',
+  frameTitle: 'Trình kiểm tra NodeJS',
+}
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {

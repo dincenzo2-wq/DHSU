@@ -21,6 +21,13 @@ export const en = {
   'press.failed': 'The button failed: {message}',
   'press.stale': 'That button belonged to an earlier drawing; the band has refreshed',
 } satisfies Record<ModsBandKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  band: 'Mods của Claude Code',
+  pressing: 'Đang xử lý…',
+  'press.failed': 'Nút bấm thất bại: {message}',
+  'press.stale': 'Nút đó thuộc về lần hiển thị trước; dải đã được làm mới',
+} satisfies Record<ModsBandKey, string>
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {

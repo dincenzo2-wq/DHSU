@@ -2,7 +2,7 @@
  * `schedule.catalog` namespace dictionaries: the Session header catalog and the
  * Sidebar row mark with its hover-card task section.
  */
-import { frequencyEn, frequencyJa, frequencyEs, frequencyFr, frequencyDe, frequencyRu, frequencyPt, frequencyZh } from './frequency-locales.ts'
+import { frequencyEn, frequencyVi, frequencyJa, frequencyEs, frequencyFr, frequencyDe, frequencyRu, frequencyPt, frequencyZh } from './frequency-locales.ts'
 
 /** Dictionary namespace owned by this plugin. */
 export const NS = 'schedule.catalog'
@@ -47,6 +47,26 @@ export const en: Record<ScheduleCatalogKey, string> = {
   ...frequencyEn,
   'mark.aria': '{count} automation tasks',
   'hover.more': '{count} more',
+}
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'trigger.label': 'Tác vụ tự động',
+  'list.loading': 'Đang tải tác vụ tự động…',
+  'list.error': 'Không thể tải tác vụ tự động.',
+  'list.retry': 'Thử lại',
+  'delete.action': 'Xoá',
+  'delete.pending': 'Đang xoá…',
+  'delete.label': 'Xoá tác vụ tự động: {title}',
+  'list.open': 'Mở chi tiết tác vụ tự động: {title}',
+  'trigger.one': '{count} tác vụ tự động',
+  'trigger.other': '{count} tác vụ tự động hoá',
+  'list.aria': 'Tác vụ tự động đã bật',
+  'list.nextRun': 'Lần chạy tiếp theo',
+  'frequency.once': 'Một lần',
+  'frequency.every': 'Mỗi {value} {unit}',
+  ...frequencyVi,
+  'mark.aria': '{count} tác vụ tự động hoá',
+  'hover.more': '{count} mục khác',
 }
 
 /** Key domain of the Schedule catalog namespace. */

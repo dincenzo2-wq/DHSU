@@ -70,6 +70,39 @@ export const en: Record<WecomTextKey, string> = {
   'activation.body': 'The WeCom plugin is on. Scan a QR code to authorize it, then use it in conversations.',
   'notice.connected': 'WeCom authorized',
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'section.title': 'Ủy quyền WeCom',
+  'status.checking': 'Đang kiểm tra ủy quyền',
+  'status.disconnected': 'Chưa được ủy quyền',
+  'status.unavailable': 'Không thể đọc ủy quyền ngay lúc này',
+  'status.connected': 'Đã ủy quyền',
+  'step.downloading': 'Đang tải các Skills WeCom',
+  'step.authorizing': 'Đang chờ quét mã QR',
+  'step.connecting': 'Đang xác nhận ủy quyền',
+  'detail.disconnected': 'Quét mã QR bằng WeCom để liên kết một smart bot. Sau đó, bạn có thể dùng tài liệu, lịch, cuộc họp, việc cần làm, tin nhắn và các tính năng khác của WeCom thông qua bot này trong hội thoại.',
+  'detail.unavailable': 'Không thể đọc ủy quyền wecom-cli. Hãy thử lại sau.',
+  'detail.missing': 'Không thể tải các Skills WeCom. Hãy kiểm tra xem máy tính này có truy cập được GitHub không, rồi thử lại.',
+  'detail.connected': 'Yêu cầu Agent dùng WeCom trực tiếp trong hội thoại.',
+  'detail.authorizing': 'Quét mã QR bằng WeCom trên trang vừa mở và xác nhận, sau đó quay lại đây để xem kết quả. Nếu trang không mở, hãy chọn Mở trang mã QR.',
+  hint: 'Ủy quyền được dùng chung với wecom-cli trong terminal của máy tính này. Tắt plugin không thu hồi ủy quyền đó.',
+  failed: 'Hành động chưa hoàn tất. Hãy thử lại.',
+  'action.connect': 'Kết nối WeCom',
+  'action.rebind': 'Đổi bot',
+  'rebind.title': 'Đổi bot?',
+  'rebind.body': 'Bạn sẽ quét mã QR để liên kết một smart bot khác. Bot này sẽ thay thế bot mà wecom-cli trên máy tính này đang liên kết, kể cả wecom-cli trong terminal của bạn.',
+  'bot.bound': 'Bot đã liên kết: {id}',
+  'action.open': 'Mở trang mã QR',
+  'action.cancel': 'Hủy',
+  'action.retry': 'Thử lại',
+  'badge.connected': 'Đã ủy quyền',
+  'badge.disconnected': 'Chưa được ủy quyền',
+  'badge.connecting': 'Đang ủy quyền',
+  'badge.unavailable': 'Chưa xác nhận',
+  'activation.title': 'Kết nối WeCom',
+  'activation.body': 'Plugin WeCom đang bật. Quét mã QR để ủy quyền, sau đó dùng nó trong hội thoại.',
+  'notice.connected': 'Đã ủy quyền WeCom',
+}
 
 /** Japanese dictionary. */
 export const ja: Record<WecomTextKey, string> = {

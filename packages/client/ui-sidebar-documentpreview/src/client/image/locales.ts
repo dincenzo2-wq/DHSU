@@ -1,4 +1,4 @@
-import { zoomEn, zoomJa, zoomEs, zoomFr, zoomDe, zoomRu, zoomPt, zoomZh } from '../zoom-locales.ts'
+import { zoomEn, zoomVi, zoomJa, zoomEs, zoomFr, zoomDe, zoomRu, zoomPt, zoomZh } from '../zoom-locales.ts'
 
 /** Locale-owned image renderer labels and status text. */
 export const zh = {
@@ -21,6 +21,15 @@ export const en = {
   loading: 'Rendering document...',
   failed: 'This image could not be displayed.',
   unsupported: 'Image preview requires the complete file contents.',
+} satisfies Record<ImagePreviewKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  ...zoomVi,
+  title: 'Ảnh',
+  preview: 'Xem trước ảnh: {name}',
+  loading: 'Đang hiển thị tài liệu...',
+  failed: 'Không thể hiển thị ảnh này.',
+  unsupported: 'Xem trước ảnh cần toàn bộ nội dung tệp.',
 } satisfies Record<ImagePreviewKey, string>
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {

@@ -24,6 +24,14 @@ export const en: Record<ConnectorAccountKey, string> = {
   'failure.details': 'Diagnostic: {details}',
   'notice.action-failed': 'The action did not finish. Try again.',
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  close: 'Đóng',
+  'action.cancel': 'Hủy',
+  'activation.later': 'Để sau',
+  'failure.details': 'Chẩn đoán: {details}',
+  'notice.action-failed': 'Hành động chưa hoàn tất. Hãy thử lại.',
+}
 
 /** Japanese dictionary. */
 export const ja: Record<ConnectorAccountKey, string> = {

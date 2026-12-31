@@ -16,6 +16,13 @@ export const en = {
   'code.copied': 'Copied',
   'footnotes': 'Footnotes',
 } satisfies Record<MarkdownPreviewKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'viewer.label': 'Markdown',
+  'code.copy': 'Sao chép',
+  'code.copied': 'Đã sao chép',
+  'footnotes': 'Chú thích',
+} satisfies Record<MarkdownPreviewKey, string>
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {

@@ -10,6 +10,20 @@ export const en = {
   'settings.detailsLabel': 'About personalized recommendations',
   'settings.error': 'Could not save. Please try again.',
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  expandBrief: 'Hiển thị thêm',
+  collapseBrief: 'Thu gọn',
+  dismiss: 'Để sau',
+  dismissed: 'Đã bị hủy',
+  unavailable: 'Hành động này không khả dụng. Kiểm tra plugin trong mục Plugin.',
+  transport: 'Không thể xác nhận kết quả. Kết nối lại và kiểm tra thẻ trước khi thử lại.',
+  'settings.title': 'Đề xuất cá nhân hóa',
+  'settings.description': 'Hiển thị thẻ đề xuất bên dưới câu trả lời cho những gì bạn muốn từ DSH',
+  'settings.details': 'Khi bạn muốn một trang hoặc công cụ nhỏ có thể giữ lại, nó đề xuất một trang cá nhân hóa mới, được tạo trong nền sau khi bạn nhấn Tạo; khi bạn hỏi cách làm điều gì đó trong ứng dụng này hoặc nói thiếu một tính năng, nó đề xuất plugin tích hợp sẵn cung cấp tính năng đó, được bật khi bạn nhấn Bật.',
+  'settings.detailsLabel': 'Về đề xuất cá nhân hóa',
+  'settings.error': 'Không thể lưu. Vui lòng thử lại.',
+}
 
 /** Keys shared by every dictionary. */
 export type ActionCardKey = keyof typeof en

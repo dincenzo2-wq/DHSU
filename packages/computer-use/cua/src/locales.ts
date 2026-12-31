@@ -7,6 +7,13 @@ export const en = {
   sessionDetail: 'Once allowed, the agent can view and operate this app for this session.',
   approve: 'Allow for this session',
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  question: 'Cho phép agent điều khiển ứng dụng này qua computer use?',
+  detail: 'Sau khi cho phép, agent có thể xem và thao tác ứng dụng này. Bạn có thể quản lý quyền của ứng dụng bất cứ lúc nào trong cài đặt plugin.',
+  sessionDetail: 'Sau khi cho phép, agent có thể xem và thao tác ứng dụng này trong session này.',
+  approve: 'Cho phép trong session này',
+}
 
 /** Chinese application-access messages. */
 export const zh = {

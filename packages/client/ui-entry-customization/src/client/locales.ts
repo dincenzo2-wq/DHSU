@@ -8,6 +8,16 @@ export const en = {
   'createPrompt.conversation': 'Create a DSH conversation view plugin.',
   'createPrompt.rightbar': 'Create a DSH plugin with a right sidebar entry.',
 } as const
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'pinTooltip': 'Ghim vào thanh bên trái',
+  'pin': 'Ghim {name} vào thanh bên',
+  install: 'Duyệt plugin khác',
+  create: 'Tạo plugin của bạn',
+  'createPrompt.sidebar': 'Tạo plugin DSH với một mục ở thanh bên trái.',
+  'createPrompt.conversation': 'Tạo plugin chế độ xem hội thoại DSH.',
+  'createPrompt.rightbar': 'Tạo plugin DSH với một mục ở thanh bên phải.',
+} as const
 
 /** Chinese counterpart of the entry-customization dictionary. */
 export const zh: Record<keyof typeof en, string> = {

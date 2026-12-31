@@ -65,6 +65,35 @@ export const en = {
   'session.untitled': 'Untitled session',
   'session.open': 'Open session: {title}',
 } satisfies Record<SessionAutoResumeKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'panel.label': 'Khôi phục phiên',
+  'ask.heading.one': '{count} phiên đã bị gián đoạn do khởi động lại',
+  'ask.heading.other': '{count} phiên đã bị gián đoạn do khởi động lại',
+  'ask.hint.settled': 'Model trong mỗi phiên được tiếp tục sẽ được thông báo về lần khởi động lại.',
+  'ask.hint.unsettled': 'Ứng dụng đã thoát ngay sau lần khởi động gần nhất, nên các phiên không được tự động tiếp tục. Hãy chọn phiên để tiếp tục.',
+  'ask.resume': 'Tiếp tục mục đã chọn ({count})',
+  'ask.selectAll': 'Chọn tất cả',
+  'ask.bulkHint': 'Với số lượng phiên này, bạn chỉ có thể tiếp tục tất cả hoặc không tiếp tục phiên nào.',
+  'ask.resumeAll': 'Tiếp tục tất cả',
+  'ask.dismiss': 'Không tiếp tục',
+  'progress.running': 'Đang tiếp tục các phiên {done}/{total}',
+  'progress.done.one': 'Đã tiếp tục {count} phiên',
+  'progress.done.other': 'Đã tiếp tục {count} phiên',
+  'progress.partial': 'Đã tiếp tục {resumed}/{total} phiên, {failed} phiên thất bại',
+  'progress.close': 'Đóng',
+  'earlier.title': 'Khởi động lại lúc {time}',
+  'status.queued': 'Đang chờ',
+  'status.resuming': 'Đang tiếp tục',
+  'status.resumed': 'Đã tiếp tục',
+  'status.failed': 'Thất bại',
+  'failure.session/agent-busy': 'Phiên đang bận. Hãy thử tiếp tục sau.',
+  'failure.session/writer-held': 'Một phiên bản khác của ứng dụng đang sử dụng phiên này.',
+  'failure.SESSION_AUTO_RESUME_UNFLUSHED': 'Tin nhắn tiếp tục có thể chưa được lưu.',
+  'failure.other': 'Không thể tiếp tục: {message}',
+  'session.untitled': 'Phiên chưa đặt tên',
+  'session.open': 'Mở phiên: {title}',
+} satisfies Record<SessionAutoResumeKey, string>
 
 /** Japanese dictionary, checked complete against the zh key set. */
 export const ja = {

@@ -75,6 +75,40 @@ export const en = {
   'error.upload-failed': 'Upload failed: {message}',
   'error.unknown': 'Import failed: {message}',
 } satisfies Record<DeepseekChatImportKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'action.label': 'Nhập cuộc trò chuyện DeepSeek',
+  'dialog.title': 'Nhập lịch sử chat DeepSeek',
+  'dialog.description': 'Chọn tệp ZIP được xuất từ trang web DeepSeek (deepseek_data-*.zip) và workspace sẽ nhận các session.',
+  'dialog.file': 'Tệp xuất',
+  'dialog.chooseFile': 'Chọn tệp…',
+  'dialog.changeFile': 'Thay đổi',
+  'dialog.workspace': 'Workspace',
+  'dialog.chooseWorkspace': 'Chọn workspace',
+  'dialog.cancel': 'Hủy',
+  'dialog.close': 'Đóng',
+  'dialog.import': 'Nhập',
+  'dialog.importing': 'Đang nhập…',
+  'dialog.importingCount': 'Đang nhập {done}/{total}',
+  'dialog.uploading': 'Đang tải lên {percent}%',
+  'dialog.done': 'Xong',
+  'result.imported.one': 'Đã nhập {count} session vào workspace {name}.',
+  'result.imported.other': 'Đã nhập {count} session vào workspace {name}.',
+  'result.omitted.one': '{count} cuộc trò chuyện cũ hơn đã vượt quá giới hạn nhập nên không được nhập.',
+  'result.omitted.other': '{count} cuộc trò chuyện cũ hơn đã vượt quá giới hạn nhập nên không được nhập.',
+  'result.skipped.one': 'Không thể nhập {count} cuộc trò chuyện.',
+  'result.skipped.other': 'Không thể nhập {count} cuộc trò chuyện.',
+  'error.missing-manifest': 'Đây không phải là tệp xuất DeepSeek: thiếu manifest.json.',
+  'error.missing-index': 'Đây không phải là tệp xuất DeepSeek: thiếu chat_session_index.json hoặc không đọc được.',
+  'error.unsupported-version': 'Phiên bản định dạng xuất này không được hỗ trợ.',
+  'error.unreadable-archive': 'Tệp không phải là tệp ZIP có thể đọc được.',
+  'error.no-conversations': 'Tệp xuất không chứa cuộc trò chuyện nào có thể nhập.',
+  'error.too-large': 'Tệp quá lớn: giới hạn là {limit}.',
+  'error.workspace-not-found': 'Workspace đã chọn không còn tồn tại. Hãy chọn workspace khác.',
+  'error.busy': 'Một lần nhập khác đang chạy. Hãy thử lại sau.',
+  'error.upload-failed': 'Tải lên thất bại: {message}',
+  'error.unknown': 'Nhập khẩu thất bại: {message}',
+} satisfies Record<DeepseekChatImportKey, string>
 
 /** Japanese dictionary, checked complete against the zh key set. */
 export const ja = {

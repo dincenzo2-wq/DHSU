@@ -69,6 +69,37 @@ export const en = {
   'status.in_progress': 'In progress',
   'status.completed': 'Completed',
 } satisfies Record<TeamKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'command.title': 'Cộng tác giữa các Agent',
+  'command.running': 'Đang chạy',
+  'command.done': 'Hoàn thành',
+  'command.failed': 'Thất bại',
+  'command.failedReason': 'Thất bại: {reason}',
+  'mode.infoLabel': 'Giới thiệu về làm việc nhóm của Agent',
+  'mode.label': 'Bật cộng tác giữa các Agent',
+  'mode.on': 'Bật',
+  'mode.off': 'Tắt',
+  'mode.description': 'Các Agent phối hợp trên một bảng nhiệm vụ chung. Làm việc nhóm có thể dùng nhiều token hơn. Các session mới hỗ trợ làm việc nhóm sẽ dùng thiết lập này.',
+  'mode.noDelegation': 'Chế độ này không có tool giao việc cho subagent, nên không thể bật làm việc nhóm của Agent. Hãy chuyển sang chế độ có cung cấp tool đó và thử lại.',
+  'mode.failed': 'Không thể xác nhận cài đặt cộng tác giữa các Agent đã được lưu. Hãy thử lại: {message}',
+  'mode.defaultFailed': 'Chế độ nhóm đã thay đổi cho phiên này. Không thể xác nhận mặc định đã được lưu cho các phiên mới.',
+  'disable.title': 'Tắt cộng tác giữa các Agent?',
+  'disable.description': 'Tắt cộng tác giữa các Agent trong cuộc trò chuyện sẽ dừng việc sử dụng các công cụ tác vụ chung và hướng dẫn phối hợp nhóm.',
+  'disable.warning': 'Việc tắt có thể ảnh hưởng đến tái sử dụng cache, làm tăng mức sử dụng token và chi phí sau đó, và ảnh hưởng đến cộng tác trong tác vụ hiện tại.',
+  'disable.cancel': 'Hủy',
+  'disable.confirm': 'Tắt',
+  'disable.close': 'Đóng',
+  failure: 'Bản ghi tác vụ đã lưu không hợp lệ: {message}',
+  tasks: 'Tác vụ chung',
+  owner: 'Chủ sở hữu',
+  unowned: 'Chưa có người phụ trách',
+  'hover.owner': 'Người phụ trách: {name}',
+  blocked: 'Bị chặn bởi phụ thuộc',
+  'status.pending': 'Đang chờ',
+  'status.in_progress': 'Đang thực hiện',
+  'status.completed': 'Hoàn thành',
+} satisfies Record<TeamKey, string>
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {

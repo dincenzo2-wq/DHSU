@@ -14,6 +14,18 @@ export const en = {
   failureCapture: 'The preview could not start',
   failureDisplay: 'The preview picture could not be shown',
 }
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  title: 'Cast ứng dụng',
+  active: 'Đang hoạt động',
+  close: 'Đóng {name}',
+  openPermissions: 'Mở quyền',
+  retry: 'Thử lại',
+  failureScreenRecordingRequired: 'Cho phép Ghi màn hình đối với DSH Computer Use để xem trước cửa sổ',
+  failureUnavailable: 'Không có bản xem trước trực tiếp trong Desktop này',
+  failureCapture: 'Không thể bắt đầu bản xem trước',
+  failureDisplay: 'Không thể hiển thị hình ảnh xem trước',
+}
 /** Registered preview strings. */
 export type AppCastKey = keyof typeof en
 /** zh preview controls. */

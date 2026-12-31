@@ -4,6 +4,7 @@
  */
 export { zh } from './zh.ts'
 export { en } from './en.ts'
+export { vi } from './vi.ts'
 export { ja } from './ja.ts'
 export type { CommonKey } from './zh.ts'
 export { es } from './es.ts'

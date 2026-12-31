@@ -58,6 +58,24 @@ export const en = {
   'time.months': '{n}mo',
   'time.years': '{n}y',
 } satisfies Record<ReferenceKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'section.files': 'Tệp & thư mục',
+  'section.subagents': 'Subagent',
+  'section.sessions': 'Phiên',
+  'candidate.noCwd': '(không có cwd)',
+  'crumb.root': 'Workspace',
+  'fileOpen.title': 'Không thể mở tệp',
+  'fileOpen.failed': 'Không thể mở “{path}”. Hãy thử lại hoặc đóng thông báo này.',
+  'fileOpen.close': 'Đóng',
+  'fileOpen.retry': 'Thử lại',
+  'time.now': 'vừa xong',
+  'time.minutes': '{n} phút',
+  'time.hours': '{n} giờ',
+  'time.days': '{n} ngày',
+  'time.months': '{n} tháng',
+  'time.years': '{n} năm',
+} satisfies Record<ReferenceKey, string>
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {

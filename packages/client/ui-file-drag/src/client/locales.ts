@@ -3,6 +3,10 @@ export const zh = { failed: '拖放失败，请重试' }
 
 /** English file drag failure copy. */
 export const en = { failed: 'Drag failed. Try again.' } satisfies Record<keyof typeof zh, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  failed: 'Kéo thất bại. Hãy thử lại.',
+} satisfies Record<keyof typeof zh, string>
 
 /** Japanese file drag failure copy. */
 export const ja = { failed: 'ドラッグ＆ドロップに失敗しました。もう一度お試しください。' } satisfies Record<keyof typeof zh, string>

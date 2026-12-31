@@ -34,6 +34,21 @@ export const en = {
   'menu.downloaded': 'Download complete',
   'path.revealError': 'Could not show the file location. Try again.',
 } satisfies Record<FileActionKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'menu.finder': 'Hiển thị trong Finder',
+  'menu.reveal': 'Hiển thị trong thư mục',
+  'menu.saveAs': 'Lưu thành…',
+  'menu.copied': 'Đã sao chép',
+  'menu.copyImage': 'Sao chép ảnh',
+  'menu.download': 'Tải xuống',
+  'menu.saveFailed': 'Không thể lưu. Hãy kiểm tra nguồn và đích đến, rồi thử lại.',
+  'menu.copyFailed': 'Không thể sao chép. Hãy kiểm tra nội dung còn khả dụng rồi thử lại.',
+  'menu.saved': 'Đã lưu',
+  'menu.downloadStarted': 'Đã bắt đầu tải xuống',
+  'menu.downloaded': 'Tải xuống hoàn tất',
+  'path.revealError': 'Không thể hiển thị vị trí tệp. Hãy thử lại.',
+} satisfies Record<FileActionKey, string>
 
 /** ja file-action labels. */
 export const ja = {

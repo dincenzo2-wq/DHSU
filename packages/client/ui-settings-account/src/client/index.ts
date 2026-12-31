@@ -28,7 +28,7 @@ import { SponsorOverlay, type SponsorOverlayInjected } from './SponsorOverlay.ts
 import { createPlatformPages, type PlatformPages } from './platform-pages.ts'
 import { AccountSection, type AccountSnapshot, type AccountSectionInjected } from './AccountSection.tsx'
 import { accountClientMetadata } from './client-metadata.ts'
-import { en, ja, es, fr, de, ru, pt, zh, type AccountKey } from './locales.ts'
+import { en, ja, es, fr, de, ru, pt, zh, type AccountKey, vi } from './locales.ts'
 import { AccountQuotaNotice, type AccountQuotaNoticeInjected } from './AccountQuotaNotice.tsx'
 import { DESKTOP_ONBOARDING_NAMESPACE, type OnboardingSettings } from '../onboarding-settings.ts'
 import { DesktopOnboardingController } from './onboarding-state.ts'
@@ -82,7 +82,7 @@ export function apply(ctx: Context): void {
       : undefined
   const about = new AboutController(desktopCarrier?.protocolVersion === 1 ? desktopCarrier.about : undefined)
   ctx.effect(() => { about.start(); return () => { about.dispose() } }, 'account: About carrier')
-  ctx.effect(() => ctx.locale.register('settings.account', { en, zh, ja, es, fr, de, ru, pt }), 'account: dictionaries')
+  ctx.effect(() => ctx.locale.register('settings.account', { en, zh, ja, es, fr, de, ru, pt, vi }), 'account: dictionaries')
   const budgetFocus = new BudgetFocus()
   const page = globalThis as Partial<Record<typeof CONTACT_CONFIG_GLOBAL, unknown>>
   const config = ContactConfig(page[CONTACT_CONFIG_GLOBAL] ?? {})

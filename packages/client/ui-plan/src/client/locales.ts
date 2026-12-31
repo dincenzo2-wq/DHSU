@@ -42,6 +42,25 @@ export const en = {
   'chip.on.title': 'Plan mode on — click to turn off (/plan off)',
   'chip.exitFailed': 'Failed to exit plan mode',
 } satisfies Record<PlanKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'chip.label': 'Kế hoạch',
+  'preview.title': 'Kế hoạch',
+  'preview.document': 'Kế hoạch · Markdown',
+  'preview.action': 'Mở',
+  'preview.open': 'Mở Plan trong thanh bên',
+  'preview.full': 'Xem toàn bộ Plan',
+  'preview.openNamed': 'Mở Plan: {title}',
+  'preview.loading': 'Đang tải Plan…',
+  'preview.failed': 'Không thể tải Plan',
+  'preview.invalidAddress': 'Địa chỉ Plan không hợp lệ',
+  'preview.notFound': 'Không tìm thấy Plan này',
+  'preview.unavailable': 'Bản xem trước Plan không khả dụng',
+  'preview.expired': 'Bản xem trước Plan tạm thời này đã hết hạn. Hãy mở lại từ thẻ đánh giá đang chờ.',
+  'chip.on.aria': 'Đang bật chế độ Plan, nhấn để tắt',
+  'chip.on.title': 'Đang bật chế độ Plan — nhấn để tắt (/plan off)',
+  'chip.exitFailed': 'Không thể thoát chế độ Plan',
+} satisfies Record<PlanKey, string>
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {

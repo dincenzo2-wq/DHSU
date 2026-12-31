@@ -8,7 +8,7 @@ import type {} from '@deepseek-ai/dsh-api-workspace-files/remote'
 import { failureLine } from '../failure-line.ts'
 import type { ReadDocumentBytes } from '../rpc.ts'
 import { documentTabInfoFactory } from '../contract.ts'
-import { en, ja, es, fr, de, ru, pt, zh, type OfficePreviewKey } from './locales.ts'
+import { en, ja, es, fr, de, ru, pt, zh, type OfficePreviewKey, vi } from './locales.ts'
 import { OfficePreviewCache, type ReadOfficeBytes, type ReadOfficeDocument } from './cache.ts'
 import { OfficeBody, type OfficeBodyInjected } from './OfficeBody.tsx'
 import { OfficeFontAction } from './OfficeFontAction.tsx'
@@ -34,7 +34,7 @@ export const OFFICE_BODY_ID = '@deepseek-ai/dsh-client-ui-sidebar-documentprevie
 export function apply(ctx: Context, config: Config['office']): void {
   const id = OFFICE_BODY_ID
   const extensions = ['doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx']
-  ctx.effect(() => ctx.locale.register('sidebarOffice', { zh, en, ja, es, fr, de, ru, pt }))
+  ctx.effect(() => ctx.locale.register('sidebarOffice', { zh, en, ja, es, fr, de, ru, pt, vi }))
   const t = ctx.locale.bind('sidebarOffice')
   const unavailable: ReadOfficeDocument = (_file, signal) => {
     signal.throwIfAborted()

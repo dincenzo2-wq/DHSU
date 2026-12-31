@@ -57,6 +57,29 @@ export const en = {
   'error.generic': 'Could not save feedback',
   'error.noteTooLarge': 'The description is too long; shorten it and submit again',
 } satisfies Record<MessageFeedbackKey, string>
+/** Vietnamese dictionary, checked against the English keys. */
+export const vi = {
+  'action.like': 'Phản hồi tốt',
+  'action.likeActive': 'Gỡ đánh giá',
+  'action.dislike': 'Phản hồi kém',
+  'action.dislikeActive': 'Gỡ đánh giá',
+  'dialog.title': 'Gửi phản hồi',
+  'dialog.categories': 'Danh mục phản hồi',
+  'dialog.detail': 'Chi tiết phản hồi',
+  'dialog.hint': 'Thêm chi tiết để giúp chúng tôi cải thiện. Nội dung gửi sẽ bao gồm nhật ký hội thoại hiện tại.',
+  'category.task-result': 'Kết quả tác vụ',
+  'category.instruction-following': 'Hiểu và làm theo hướng dẫn',
+  'category.product-interaction': 'Tính năng và tương tác sản phẩm',
+  'category.service-stability': 'Độ ổn định và tốc độ',
+  'category.resource-cost': 'Mức dùng tài nguyên và chi phí',
+  'category.security-privacy-permission': 'Bảo mật, quyền riêng tư và quyền truy cập',
+  'category.other': 'Khác',
+  'toast.recorded': 'Cảm ơn bạn đã gửi phản hồi',
+  'error.conflict': 'Phản hồi này đã thay đổi ở nơi khác; trạng thái mới nhất đang được hiển thị',
+  'error.load': 'Không thể tải phản hồi',
+  'error.generic': 'Không thể lưu phản hồi',
+  'error.noteTooLarge': 'Mô tả quá dài; hãy rút gọn và gửi lại',
+} satisfies Record<MessageFeedbackKey, string>
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
