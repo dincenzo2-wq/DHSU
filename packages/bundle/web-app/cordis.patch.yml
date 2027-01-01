@@ -20,6 +20,14 @@
     personaPrefix: >-
       You are a coding agent powered by the {{model}} model.
 
+# DSHU: keep each workspace's chat history inside the workspace folder (.dshu/sessions)
+# so it travels with the workspace and needs no account login. Sessions previously stored
+# under the global root stay readable and move into their workspace once registered.
+- id: session-persistence-jsonl
+  config:
+    root: !!js dshHomePath('sessions')
+    workspaceLocal: true
+
 # The session-query index stays closed (the base row's `openAt: never`); this
 # restatement keeps the Web values on one ephemeral in-memory index.
 - id: session-query-sqlite

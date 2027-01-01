@@ -13,10 +13,10 @@ import {
   SessionFormatUnsupportedMigrationError,
   sessionFormatCatalog,
 } from '@deepseek-ai/dsh-session-format-catalog'
-import { readdirSync, type Dirent } from 'node:fs'
-import { open, mkdir, readdir, realpath, rm, stat, truncate } from 'node:fs/promises'
+import { existsSync, readdirSync, type Dirent } from 'node:fs'
+import { open, mkdir, readdir, realpath, rename, rm, stat, truncate } from 'node:fs/promises'
 import { publishExclusive } from '@deepseek-ai/node-addon-system/publish'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { scheduler } from 'node:timers/promises'
 import { createHash, randomBytes } from 'node:crypto'
@@ -39,8 +39,8 @@ import { DELETION_DIRECTORIES, deleteSessionDirectories, isRetiredSession, readR
 import { SESSION_FORMAT_VERSION, SessionId as makeSessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
 import type { SessionEvent, SessionId, SessionHeader, SessionOrigin, SessionLogOffset as SessionLogOffsetType } from '@deepseek-ai/dsh-session'
 import {
-  assertNoRetiredHeaderFields, encodeSegment, eventLines, generationLogFilename, generationLogPath, logPath, logSuffix,
-  parseGenerationLogFilename, projectDir, scanLog, sessionDir, SessionLogScanner, toHeaderLine,
+  assertNoRetiredHeaderFields, encodeSegment, eventLines, generationLogFilename, logSuffix,
+  parseGenerationLogFilename, projectDir, scanLog, SessionLogScanner, toHeaderLine,
   type JsonlCompression,
 } from './format.ts'
 import {
@@ -125,6 +125,12 @@ export interface Config {
   deleteRetries?: number
   /** Delay between physical cleanup retries, in milliseconds. */
   deleteRetryDelayMs?: number
+  /**
+   * Keep a workspace's sessions inside that workspace at `<cwd>/.dshu/sessions/` so chat history
+   * travels with the workspace folder. Sessions already stored under `root` stay readable and
+   * move into their workspace when the workspace is registered. Defaults to false.
+   */
+  workspaceLocal?: boolean
 }
 
 type ResolvedConfig = Config & { deleteRetries: number; deleteRetryDelayMs: number }
@@ -423,13 +429,89 @@ export class JsonlSessionPersistence extends SessionPersistence {
     this.assertUsableRoot()
   }
 
+  // ---------- workspace-local storage ----------
+
+  /** Whether workspace directories keep their own sessions under `.dshu/sessions`. */
+  private get workspaceLocalEnabled(): boolean {
+    return this.config.workspaceLocal === true
+  }
+
+  /** Main directories of registered workspaces; empty until the workspace registry is ready. */
+  private workspaceDirectories(): string[] {
+    try {
+      const lookup = (this.ctx as unknown as { get(name: string): unknown }).get('workspaces')
+      const registry = lookup as {
+        list(): readonly { defaultEnvironmentId: unknown }[]
+        environments: { mainDirectory(id: unknown): string }
+      } | undefined
+      if (registry === undefined) return []
+      const out: string[] = []
+      for (const workspace of registry.list()) {
+        try {
+          const dir = registry.environments.mainDirectory(workspace.defaultEnvironmentId)
+          if (typeof dir === 'string' && dir !== '' && isAbsolute(dir)) out.push(dir)
+        } catch { /* skip a workspace whose directory is unavailable */ }
+      }
+      return out
+    } catch {
+      return []
+    }
+  }
+
+  private isWorkspaceLocal(cwd: string | undefined): cwd is string {
+    return this.workspaceLocalEnabled && typeof cwd === 'string' && isAbsolute(cwd)
+  }
+
+  /** Project directory holding the sessions of one cwd (workspace-local or under the root). */
+  private projectPath(cwd: string | undefined): string {
+    return this.isWorkspaceLocal(cwd) ? join(cwd, '.dshu', 'sessions') : projectDir(this.root, cwd)
+  }
+
+  private sessionPath(cwd: string | undefined, id: SessionId): string {
+    return join(this.projectPath(cwd), encodeSegment(id))
+  }
+
+  private logFilePath(
+    cwd: string | undefined,
+    id: SessionId,
+    compression: JsonlCompression = this.compression,
+    version: number = SESSION_FORMAT_VERSION,
+  ): string {
+    return join(this.sessionPath(cwd, id), generationLogFilename(version, compression))
+  }
+
+  /**
+   * Move sessions that were stored under the global root into their workspace's `.dshu/sessions`
+   * once that workspace is registered. Failures leave the session readable from the old root.
+   */
+  private async migrateLegacySessions(): Promise<void> {
+    if (!this.workspaceLocalEnabled) return
+    for (const cwd of this.workspaceDirectories()) {
+      try {
+        const legacy = projectDir(this.root, cwd)
+        if (!existsSync(legacy)) continue
+        const target = this.projectPath(cwd)
+        await mkdir(target, { recursive: true })
+        for (const entry of await readdir(legacy, { withFileTypes: true })) {
+          if (!entry.isDirectory()) continue
+          const from = join(legacy, entry.name)
+          const to = join(target, entry.name)
+          if (existsSync(to)) continue
+          try { await rename(from, to) } catch { /* stays readable from the global root */ }
+        }
+        const remaining = await readdir(legacy)
+        if (remaining.length === 0) await rm(legacy, { recursive: true, force: true })
+      } catch { /* best effort; legacy sessions remain listable */ }
+    }
+  }
+
   /**
    * Refusal-diagnostics hook: the absolute target path, without touching the filesystem.
    * @param meta - the stored header naming the session and its cwd.
    * @returns the artifact kind and absolute path.
    */
   private locate(meta: SessionHeader): SessionLocation {
-    return { kind: 'jsonl', path: logPath(this.root, meta.cwd, meta.id, this.compression) }
+    return { kind: 'jsonl', path: this.logFilePath(meta.cwd, meta.id) }
   }
 
   /**
@@ -668,7 +750,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
         this.notifyFlushed(id)
         try { this.ctx.emit('session-persistence/deleted', id) }
         catch (error) { this.ctx.logger.warn('session-persistence: deletion observer failed', error) }
-      }, policy)
+      }, policy, this.workspaceLocalEnabled ? this.workspaceDirectories().map(cwd => this.projectPath(cwd)) : [])
     } finally {
       for (const id of claimed) { this.deleting.delete(id); this.tracker.releaseClaim(id) }
     }
@@ -1158,7 +1240,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
    * @param dir - the resolved directory of an existing artifact, when known.
    * @returns the held lock.
    */
-  private acquireLease(id: SessionId, cwd: string | undefined, dir = sessionDir(this.root, cwd, id)): Promise<SessionWriteLease> {
+  private acquireLease(id: SessionId, cwd: string | undefined, dir = this.sessionPath(cwd, id)): Promise<SessionWriteLease> {
     return SessionWriteLease.acquire(dir, id)
   }
 
@@ -1491,31 +1573,34 @@ export class JsonlSessionPersistence extends SessionPersistence {
     inheritedEventCount: SessionLogOffsetType,
     events: readonly SessionEvent[],
   ): Promise<void> {
-    const project = projectDir(this.root, meta.cwd)
-    const dir = sessionDir(this.root, meta.cwd, meta.id)
-    const finalPath = logPath(this.root, meta.cwd, meta.id, this.compression)
+    const cwd = meta.cwd
+    const root = this.isWorkspaceLocal(cwd) ? join(cwd, '.dshu', 'sessions') : this.root
+    const project = this.projectPath(meta.cwd)
+    const dir = this.sessionPath(meta.cwd, meta.id)
+    const finalPath = this.logFilePath(meta.cwd, meta.id)
     await this.rejectOppositeArtifact(meta.cwd, meta.id)
     const content = await this.encodeMaterialization(meta, inheritedEventCount, events)
     /* v8 ignore next -- native Windows coverage exercises this platform dispatch; Linux covers the POSIX peer */
     if (process.platform === 'win32') {
-      await this.materializeWin32(project, dir, finalPath, meta.id, content)
+      await this.materializeWin32(root, project, dir, finalPath, meta.id, content)
     } else {
-      await this.materializePosix(project, dir, finalPath, meta.id, content)
+      await this.materializePosix(root, project, dir, finalPath, meta.id, content)
     }
   }
 
   /* v8 ignore start -- Windows uses the Win32 durable-publish path; POSIX coverage exercises this peer. */
   private async materializePosix(
+    root: string,
     project: string,
     dir: string,
     finalPath: string,
     id: SessionId,
     content: Buffer | string,
   ): Promise<void> {
-    await mkdir(this.root, { recursive: true, mode: 0o700 })
-    await this.syncDirPosix(dirname(this.root))
+    await mkdir(root, { recursive: true, mode: 0o700 })
+    await this.syncDirPosix(dirname(root))
     await mkdir(project, { recursive: true, mode: 0o700 })
-    await this.syncDirPosix(this.root)
+    await this.syncDirPosix(root)
     await mkdir(dir, { recursive: true, mode: 0o700 })
     await this.syncDirPosix(project)
     await this.rejectExistingLog(finalPath, id)
@@ -1546,13 +1631,14 @@ export class JsonlSessionPersistence extends SessionPersistence {
 
   /* v8 ignore start -- native Windows coverage exercises this integration path */
   private async materializeWin32(
+    root: string,
     project: string,
     dir: string,
     finalPath: string,
     id: SessionId,
     content: Buffer | string,
   ): Promise<void> {
-    await ensureDurableDirectoryWin32(this.root)
+    await ensureDurableDirectoryWin32(root)
     await ensureDurableDirectoryWin32(project)
     await ensureDurableDirectoryWin32(dir)
     await this.rejectExistingLog(finalPath, id)
@@ -1632,7 +1718,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
    */
   private async appendLines(meta: SessionHeader, events: readonly SessionEvent[]): Promise<void> {
     const content = await this.encodeEventBatch(events)
-    const path = logPath(this.root, meta.cwd, meta.id, this.compression)
+    const path = this.logFilePath(meta.cwd, meta.id)
     const handle = await open(path, 'a')
     let closed = false
     const closeAppendHandle = async (): Promise<void> => {
@@ -1672,7 +1758,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
 
   /** Truncate the log file to `offset` bytes and fsync (discard the crash tail). */
   private async repair(meta: SessionHeader, offset: number): Promise<void> {
-    const path = logPath(this.root, meta.cwd, meta.id, this.compression)
+    const path = this.logFilePath(meta.cwd, meta.id)
     await truncate(path, offset)
     const handle = await open(path, 'r+')
     try {
@@ -1814,13 +1900,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
     }
     let expectedPath: string
     try {
-      expectedPath = generationLogPath(
-        this.root,
-        meta.cwd,
-        meta.id,
-        storedVersion,
-        this.compression,
-      )
+      expectedPath = this.logFilePath(meta.cwd, meta.id, this.compression, storedVersion)
     } catch (error) {
       throw new Error(`corrupt session log "${path}": header id cannot name a storage path`, { cause: error })
     }
@@ -1870,11 +1950,20 @@ export class JsonlSessionPersistence extends SessionPersistence {
 
   /** Only the root reserves the staging prefix. A Session id can start with the same text. */
   private async listProjectDirs(signal?: AbortSignal): Promise<string[]> {
+    if (this.workspaceLocalEnabled) await this.migrateLegacySessions()
     const entries = await readDirectoryIfPresent(this.root, signal)
-    return entries
-      .filter(e => e.isDirectory() && !e.name.startsWith(DURABLE_MKDIR_STAGING_PREFIX)
-        && !DELETION_DIRECTORIES.some(name => name === e.name))
-      .map(e => join(this.root, e.name))
+    const dirs = new Set<string>()
+    for (const entry of entries) {
+      if (entry.isDirectory() && !entry.name.startsWith(DURABLE_MKDIR_STAGING_PREFIX)
+        && !DELETION_DIRECTORIES.some(name => name === entry.name)) dirs.add(join(this.root, entry.name))
+    }
+    if (this.workspaceLocalEnabled) {
+      for (const cwd of this.workspaceDirectories()) {
+        const project = this.projectPath(cwd)
+        if (existsSync(project)) dirs.add(project)
+      }
+    }
+    return [...dirs]
   }
 
   /** List session-owned directories and reject the obsolete flat-file layout. */
@@ -1941,7 +2030,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
   }
 
   private async rejectOppositeArtifact(cwd: string | undefined, id: SessionId): Promise<void> {
-    const path = await this.findOppositeGenerationInDirectory(sessionDir(this.root, cwd, id))
+    const path = await this.findOppositeGenerationInDirectory(this.sessionPath(cwd, id))
     if (path !== undefined) throw this.encodingMismatch(path)
   }
 
@@ -2021,6 +2110,7 @@ export const Config: z<Config, ResolvedConfig> = z.object({
   listConcurrency: z.natural().min(1).default(DEFAULT_LIST_CONCURRENCY),
   deleteRetries: z.natural().max(20).default(5),
   deleteRetryDelayMs: z.natural().min(1).max(1000).default(100),
+  workspaceLocal: z.boolean().default(false),
 })
 
 /**

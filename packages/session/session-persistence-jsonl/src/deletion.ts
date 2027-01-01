@@ -34,6 +34,19 @@ async function privateDirectory(path: string): Promise<void> {
   else { await mkdir(path, { recursive: true, mode: 0o700 }); await syncDirectory(dirname(path)) }
 }
 
+/** Return the root that contains `target`, rejecting substituted symbolic links. */
+async function containingRoot(roots: readonly string[], target: string): Promise<string | undefined> {
+  if ((await lstat(target)).isSymbolicLink()) throw new Error('Refusing to delete a symbolic-link Session directory.')
+  const resolvedTarget = await realpath(target)
+  for (const root of roots) {
+    try {
+      const child = relative(await realpath(root), resolvedTarget)
+      if (child && !isAbsolute(child) && child !== '..' && !child.startsWith('../') && !child.startsWith('..\\')) return root
+    } catch { /* missing root cannot contain the target */ }
+  }
+  return undefined
+}
+
 /** Reject substituted Session directories before any recursive filesystem operation. */
 async function contained(root: string, target: string): Promise<void> {
   if ((await lstat(target)).isSymbolicLink()) throw new Error('Refusing to delete a symbolic-link Session directory.')
@@ -217,6 +230,7 @@ export async function recoverSessionDeletions(root: string, policy: DeletionPoli
 export async function deleteSessionDirectories(
   root: string, ids: readonly SessionIdType[], locate: (id: SessionIdType) => Promise<string | undefined>,
   retireReaders: (ids: readonly SessionIdType[]) => Promise<void>, removed: (id: SessionIdType) => void, policy: DeletionPolicy,
+  extraRoots: readonly string[] = [],
 ): Promise<readonly SessionIdType[]> {
   const candidates: SessionIdType[] = []
   for (const id of ids) {
@@ -224,24 +238,35 @@ export async function deleteSessionDirectories(
   }
   return withLeases(async (leases) => {
     for (const id of [...candidates].sort()) leases.push(await acquireDeletionLease(root, digest(id), id))
-    const targets: { id: SessionIdType; retired: string; source?: string }[] = []
+    const targets: { id: SessionIdType; retired: string; source?: string; sourceRoot?: string }[] = []
     for (const id of candidates) {
       const retired = join(root, DELETION_DIRECTORIES[0], digest(id))
       if (await present(retired)) { targets.push({ id, retired }); continue }
       const source = await locate(id)
       if (source === undefined) continue
-      await contained(root, source)
+      const sourceRoot = await containingRoot([root, ...extraRoots], source)
+      if (sourceRoot === undefined) throw new Error('Session deletion target is outside the configured storage root.')
       leases.push(await SessionWriteLease.acquire(source, id))
       if (await locate(id) !== source) throw new Error('Session location changed during deletion.')
-      targets.push({ id, retired, source })
+      targets.push({ id, retired, source, sourceRoot })
     }
     await retireReaders(targets.map(target => target.id))
     const result: SessionIdType[] = []
-    for (const { id, source, retired } of targets) {
+    const rootReal = await realpath(root)
+    for (const { id, source, retired, sourceRoot } of targets) {
       if (source === undefined) {
         removed(id); await recordRetirement(root, id); await purge(root, retired, id, policy); result.push(id); continue
       }
       await writeIntent(source, id)
+      if (sourceRoot !== undefined && await realpath(sourceRoot) !== rootReal) {
+        // A workspace-local Session directory lives outside the global root: remove it in place and
+        // keep only the identity retirement record under the global root.
+        await rm(source, { recursive: true, force: true, ...policy })
+        removed(id)
+        await recordRetirement(root, id)
+        result.push(id)
+        continue
+      }
       await privateDirectory(dirname(retired))
       await contained(root, dirname(retired))
       if (process.platform === 'win32') await publishNewFileWin32(source, retired)
