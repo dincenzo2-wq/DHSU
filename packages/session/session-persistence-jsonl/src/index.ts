@@ -39,7 +39,7 @@ import { DELETION_DIRECTORIES, deleteSessionDirectories, isRetiredSession, readR
 import { SESSION_FORMAT_VERSION, SessionId as makeSessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
 import type { SessionEvent, SessionId, SessionHeader, SessionOrigin, SessionLogOffset as SessionLogOffsetType } from '@deepseek-ai/dsh-session'
 import {
-  assertNoRetiredHeaderFields, encodeSegment, eventLines, generationLogFilename, logSuffix,
+  assertNoRetiredHeaderFields, encodeSegment, eventLines, generationLogFilename, generationLogPath, logSuffix,
   parseGenerationLogFilename, projectDir, scanLog, SessionLogScanner, toHeaderLine,
   type JsonlCompression,
 } from './format.ts'
@@ -1898,14 +1898,24 @@ export class JsonlSessionPersistence extends SessionPersistence {
     if (expectedId !== undefined && meta.id !== expectedId) {
       throw new Error(`corrupt session log "${path}": requested id "${expectedId}" does not match header id "${meta.id}"`)
     }
-    let expectedPath: string
+    const candidates: string[] = []
     try {
-      expectedPath = this.logFilePath(meta.cwd, meta.id, this.compression, storedVersion)
+      // A session may still live under the global root (never migrated or workspace not registered yet)
+      // or inside its workspace's .dshu/sessions; both locations are authoritative for the same header.
+      candidates.push(generationLogPath(this.root, meta.cwd, meta.id, storedVersion, this.compression))
+      const cwd = meta.cwd
+      if (this.isWorkspaceLocal(cwd)) {
+        candidates.push(this.logFilePath(cwd, meta.id, this.compression, storedVersion))
+      }
     } catch (error) {
       throw new Error(`corrupt session log "${path}": header id cannot name a storage path`, { cause: error })
     }
-    if (path !== expectedPath && !await this.sameFile(path, expectedPath, signal)) {
-      throw new Error(`corrupt session log "${path}": header id "${meta.id}" and cwd identify "${expectedPath}"`)
+    let matches = false
+    for (const candidate of candidates) {
+      if (path === candidate || await this.sameFile(path, candidate, signal)) { matches = true; break }
+    }
+    if (!matches) {
+      throw new Error(`corrupt session log "${path}": header id "${meta.id}" and cwd identify "${candidates.join('" or "')}"`)
     }
     signal?.throwIfAborted()
   }

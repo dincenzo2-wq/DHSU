@@ -65,6 +65,22 @@ it('stores a workspace session inside the workspace and reads it from an empty g
   expect(await second.sessionPersistence.stat(id)).toBeDefined()
 })
 
+it('still reads legacy sessions when workspace-local storage is enabled but the workspace is not registered', async () => {
+  const root = await directory('dshu-ws-unregistered-')
+  const workspace = await directory('dshu-ws-unregistered-folder-')
+  const legacy = await backend(root, false)
+  const id = await create(legacy, 'session-orphan', workspace)
+  await legacy.fiber.dispose()
+
+  // No workspace registry entry: the legacy session must remain readable instead of failing the listing.
+  const current = await backend(root, true)
+  expect((await current.sessionPersistence.list()).map(item => item.header.id)).toEqual([id])
+  const reader = await current.sessionPersistence.open(id, 'read')
+  await reader.close()
+  expect(existsSync(sessionDir(root, workspace, id))).toBe(true)
+  expect(existsSync(join(workspace, '.dshu'))).toBe(false)
+})
+
 it('migrates legacy root sessions into the workspace once it is registered', async () => {
   const root = await directory('dshu-ws-legacy-')
   const workspace = await directory('dshu-ws-legacy-folder-')
