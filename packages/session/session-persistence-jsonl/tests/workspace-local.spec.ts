@@ -23,7 +23,7 @@ async function directory(prefix: string): Promise<string> {
 
 function registerWorkspace(ctx: Context, path: string): void {
   const environment = { id: 'env-1' }
-  ctx.provide('workspaces' as never, {
+  ctx.provide('workspaceRegistry' as never, {
     list: () => [{ defaultEnvironmentId: environment.id }],
     environments: { mainDirectory: (id: string) => id === environment.id ? path : '' },
   } as never)

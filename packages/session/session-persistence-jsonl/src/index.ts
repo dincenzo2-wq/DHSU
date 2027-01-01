@@ -439,7 +439,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
   /** Main directories of registered workspaces; empty until the workspace registry is ready. */
   private workspaceDirectories(): string[] {
     try {
-      const lookup = (this.ctx as unknown as { get(name: string): unknown }).get('workspaces')
+      const lookup = (this.ctx as unknown as { get(name: string): unknown }).get('workspaceRegistry')
       const registry = lookup as {
         list(): readonly { defaultEnvironmentId: unknown }[]
         environments: { mainDirectory(id: unknown): string }
