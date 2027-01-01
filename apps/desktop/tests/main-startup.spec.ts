@@ -27,6 +27,20 @@ vi.mock('../src/web-document.ts', () => ({
   removeLegacyHostCookies: harness.removeLegacyHostCookies,
 }))
 vi.mock('../src/operation-report-job.ts', () => ({ runOperationReportJob: vi.fn(async () => ({ appended: false, timedOut: false, cancelled: false })) }))
+const sessionSync = vi.hoisted(() => ({
+  connect: vi.fn(async () => {}), disconnect: vi.fn(), sync: vi.fn(async () => {}),
+  startAutoSync: vi.fn(), stopAutoSync: vi.fn(), subscribe: vi.fn(() => () => {}),
+  view: vi.fn(() => ({ busy: false, connected: false, repo: 'dincenzo2-wq/DHSU-sync', encrypted: false })),
+}))
+vi.mock('../src/session-sync.ts', () => ({ SessionSyncEngine: class {
+  connect = sessionSync.connect
+  disconnect = sessionSync.disconnect
+  sync = sessionSync.sync
+  startAutoSync = sessionSync.startAutoSync
+  stopAutoSync = sessionSync.stopAutoSync
+  subscribe = sessionSync.subscribe
+  view = sessionSync.view
+} }))
 // Report persistence has its own unit tests; here it resolves within microtasks so the fatal
 // dialog never outlives the test that triggered it.
 vi.mock('../src/crash-report.ts', async importOriginal => ({
@@ -684,7 +698,7 @@ describe('desktop main startup', () => {
     const menu = applicationMenuItems()
     const visible = menu.filter(item => item.visible !== false)
     expect(visible.map(item => item.role === 'quit' ? 'quit' : item.label ?? item.type)).toEqual([
-      messages.aboutMenu, 'separator', messages.checkUpdatesMenu,
+      messages.aboutMenu, 'separator', messages.checkUpdatesMenu, messages.sessionSyncMenu,
       messages.cliCommandMenu,
       'separator', ...packaged ? [] : [messages.reloadPageMenu, messages.restartAppHostMenu],
       messages.toggleDevToolsMenu, 'separator',
@@ -1290,7 +1304,8 @@ describe('desktop main startup', () => {
     expect(() => handler(event, 'application', NaN, 34)).toThrow('invalid popup request')
     const application = handler(event, 'application', 48, 34)
     expect(harness.menu.buildFromTemplate.mock.lastCall![0].map(item => item.label ?? item.type)).toEqual([
-      '关于 DHSU', 'separator', '检查更新…', '管理 dsh-uncensored 命令…', 'separator', zh.toggleDevToolsMenu, 'separator', '退出',
+      '关于 DHSU', 'separator', '检查更新…', '同步聊天会话…', '管理 dsh-uncensored 命令…',
+      'separator', zh.toggleDevToolsMenu, 'separator', '退出',
     ])
     expect(harness.popup.mock.lastCall![0]).toMatchObject({ window, x: 48, y: 34 })
     expect(harness.popup.mock.lastCall![0].callback).toBeTypeOf('function')
@@ -1338,8 +1353,9 @@ describe('desktop main startup', () => {
       : undefined)
     const application = template[0]!.submenu as MenuItemConstructorOptions[]
     expect(application.filter(item => item.visible !== false).map(describeItem)).toEqual(platform === 'darwin'
-      ? [en.aboutMenu, 'separator', en.checkUpdatesMenu, en.cliCommandMenu, 'separator', 'toggleDevTools', 'separator', 'hide', 'hideOthers', 'unhide', 'separator', 'quit']
-      : [en.aboutMenu, 'separator', en.checkUpdatesMenu, 'separator', 'toggleDevTools', 'separator', 'quit'])
+      ? [en.aboutMenu, 'separator', en.checkUpdatesMenu, en.sessionSyncMenu, en.cliCommandMenu,
+        'separator', 'toggleDevTools', 'separator', 'hide', 'hideOthers', 'unhide', 'separator', 'quit']
+      : [en.aboutMenu, 'separator', en.checkUpdatesMenu, en.sessionSyncMenu, 'separator', 'toggleDevTools', 'separator', 'quit'])
     expect(harness.menu.setApplicationMenu).toHaveBeenCalledOnce()
   })
 

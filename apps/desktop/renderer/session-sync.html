@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đồng bộ phiên chat</title>
+<style>
+  :root { color-scheme: dark; --bg:#121316; --surface:#18191d; --raised:#23252c; --hair:rgba(237,238,242,.08); --hair2:rgba(237,238,242,.15); --text:#ededee; --text2:#a6a8b0; --muted:#90929b; --accent:#3ddc84; --ink:#06140c; --danger:#f87171; --ease:cubic-bezier(.22,1,.36,1); }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:22px 24px 18px; background:var(--bg); color:var(--text); font:14px/1.5 "IBM Plex Sans","Segoe UI",system-ui,sans-serif; }
+  h1 { margin:0 0 4px; font-size:18px; font-weight:600; letter-spacing:-.01em; }
+  .sub { margin:0 0 16px; color:var(--text2); font-size:13px; }
+  .card { background:var(--surface); border:1px solid var(--hair); border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+  .row { display:flex; align-items:center; gap:10px; }
+  .row + .row { margin-top:10px; }
+  label.lbl { display:block; font-size:12.5px; color:var(--text2); margin-bottom:6px; }
+  input[type=password], input[type=text] { width:100%; height:36px; padding:0 12px; border-radius:8px; border:1px solid var(--hair2); background:#0f1013; color:var(--text); font:13px/1 "IBM Plex Mono",ui-monospace,Consolas,monospace; outline:none; }
+  input:focus { border-color:rgba(61,220,132,.55); box-shadow:0 0 0 2px rgba(61,220,132,.25); }
+  button { height:34px; padding:0 14px; border-radius:8px; border:1px solid var(--hair2); background:var(--raised); color:var(--text); font:500 13px/1 inherit; cursor:pointer; white-space:nowrap; }
+  button:hover { border-color:rgba(237,238,242,.28); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:var(--ink); }
+  button.primary:hover { filter:brightness(1.06); }
+  button.ghost { background:transparent; }
+  button[disabled] { opacity:.5; cursor:not-allowed; }
+  .status { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text2); }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--muted); flex:none; }
+  .dot.on { background:var(--accent); }
+  .meta { margin-top:6px; font:12px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace; color:var(--muted); word-break:break-word; }
+  .error { margin-top:8px; color:var(--danger); font-size:12.5px; white-space:pre-wrap; word-break:break-word; }
+  .hint { margin:10px 0 0; font-size:12px; color:var(--muted); line-height:1.55; }
+  code { font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace; font-size:11.5px; background:#0f1013; border:1px solid var(--hair); border-radius:4px; padding:1px 5px; }
+  .actions { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+  .spacer { flex:1; }
+</style>
+</head>
+<body>
+  <h1>Đồng bộ phiên chat</h1>
+  <p class="sub">Đăng nhập GitHub để phiên chat đi theo tài khoản — máy khác mở lên là thấy ngay các phiên cũ.</p>
+
+  <div class="card">
+    <div class="row"><span id="dot" class="dot"></span><span id="conn" class="status">Chưa kiểm tra</span></div>
+    <div id="meta" class="meta"></div>
+    <div id="error" class="error" hidden></div>
+  </div>
+
+  <div class="card">
+    <label class="lbl" for="token">GitHub token (fine-grained PAT — quyền Contents: Read and write trên repo <code id="repo"></code>)</label>
+    <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+    <div class="actions">
+      <button id="connect" class="primary" type="button">Lưu &amp; Đăng nhập</button>
+      <button id="sync" type="button">Đồng bộ ngay</button>
+      <span class="spacer"></span>
+      <button id="reload" class="ghost" type="button">Tải lại giao diện</button>
+      <button id="disconnect" class="ghost" type="button">Ngắt kết nối</button>
+    </div>
+    <p class="hint">Tạo token tại GitHub → Settings → Developer settings → Fine-grained tokens → chọn repository <code>DHSU-sync</code> (private) → Contents: <b>Read and write</b>. Token được lưu mã hoá bằng keychain Windows, chỉ dùng để đọc/ghi repo sync. Chat mới sẽ tự đồng bộ mỗi 30 giây; phiên kéo về từ máy khác cần bấm “Tải lại giao diện” để hiện trong sidebar.</p>
+  </div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const api = window.dshuSync;
+  if (!api) { $('conn').textContent = 'Không có bridge'; return; }
+  let view = null;
+  function render(v) {
+    view = v;
+    $('repo').textContent = v.repo;
+    $('dot').className = 'dot' + (v.connected ? ' on' : '');
+    $('conn').textContent = v.connected ? ('Đã kết nối: ' + (v.account || 'GitHub')) : 'Chưa kết nối';
+    const lines = [];
+    if (v.lastSyncAt) lines.push('Đồng bộ gần nhất: ' + new Date(v.lastSyncAt).toLocaleString('vi-VN'));
+    if (v.lastResult) lines.push('Kết quả: ' + v.lastResult);
+    lines.push(v.encrypted ? 'Token lưu mã hoá (OS keychain)' : 'Token lưu không mã hoá');
+    $('meta').textContent = lines.join('\n');
+    $('meta').style.whiteSpace = 'pre-line';
+    $('error').hidden = !v.error;
+    $('error').textContent = v.error || '';
+    $('connect').disabled = v.busy;
+    $('sync').disabled = v.busy || !v.connected;
+    $('disconnect').disabled = v.busy || !v.connected;
+    $('connect').textContent = v.busy ? 'Đang đồng bộ…' : 'Lưu & Đăng nhập';
+  }
+  api.subscribe(render);
+  api.status().then(render).catch(e => { $('error').hidden = false; $('error').textContent = String(e && e.message || e); });
+  $('connect').addEventListener('click', async () => {
+    const token = $('token').value.trim();
+    if (!token) { $('token').focus(); return; }
+    try { await api.action({ type: 'connect', token }); $('token').value = ''; }
+    catch (e) { render(Object.assign({}, view || { repo: '', busy: false, connected: false, encrypted: false }, { error: String(e && e.message || e) })); }
+  });
+  $('sync').addEventListener('click', () => { api.action({ type: 'sync' }).catch(() => {}); });
+  $('disconnect').addEventListener('click', () => { api.action({ type: 'disconnect' }).catch(() => {}); });
+  $('reload').addEventListener('click', () => { api.action({ type: 'reload' }).catch(() => {}); });
+})();
+</script>
+</body>
+</html>

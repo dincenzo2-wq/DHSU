@@ -74,6 +74,8 @@ import { DesktopTray } from './tray.ts'
 import { DesktopBackgroundNotice } from './background-notice.ts'
 import { desktopAboutDetails } from './about.ts'
 import { DesktopAboutRouting } from './about-routing.ts'
+import { SessionSyncEngine } from './session-sync.ts'
+import { SESSION_SYNC_IPC, type SessionSyncView } from './session-sync-ipc.ts'
 import { parseDesktopSessionItems } from './session-menu.ts'
 import { desktopRuntimeResources, type DesktopRuntimeResources } from './runtime-resources.ts'
 
@@ -1269,6 +1271,7 @@ async function main(): Promise<void> {
       click: () => { void showAbout().catch((error: unknown) => { console.error(error) }) } },
     { type: 'separator' },
     { label: currentDesktopLocale().messages.checkUpdatesMenu, click: () => { void openUpdatePrompt(true) } },
+    { label: currentDesktopLocale().messages.sessionSyncMenu, click: () => { openSessionSyncWindow() } },
     ...process.platform === 'darwin' || process.platform === 'win32' || process.platform === 'linux'
       ? [{ label: currentDesktopLocale().messages.cliCommandMenu, click: () => { void commandManager.show() } }] : [],
     { type: 'separator' },
@@ -1291,6 +1294,48 @@ async function main(): Promise<void> {
     { role: 'toggleDevTools', visible: false },
     devToolsF12Shortcut,
   ]
+  // ---- Chat session sync (GitHub private repo, fine-grained token) ----
+  const sessionSync = new SessionSyncEngine({ home: harnessHome, userData: app.getPath('userData') })
+  const ownSyncEvent = (event: IpcMainInvokeEvent): void => {
+    if (event.senderFrame?.url !== SESSION_SYNC_IPC.url) throw new Error('desktop sync: rejected IPC from an unowned frame')
+  }
+  ipcMain.handle(SESSION_SYNC_IPC.status, (event) => { ownSyncEvent(event); return sessionSync.view() })
+  ipcMain.handle(SESSION_SYNC_IPC.action, async (event, raw: unknown) => {
+    ownSyncEvent(event)
+    if (raw === null || typeof raw !== 'object') throw new Error('desktop sync: invalid action')
+    const action = raw as { type?: unknown; token?: unknown }
+    if (action.type === 'connect') {
+      await sessionSync.connect(typeof action.token === 'string' ? action.token : '')
+      return
+    }
+    if (action.type === 'disconnect') { sessionSync.disconnect(); return }
+    if (action.type === 'sync') { await sessionSync.sync(); return }
+    if (action.type === 'reload') { if (mainWindow !== undefined) mainWindow.webContents.reload(); return }
+    throw new Error('desktop sync: unknown action')
+  })
+  let sessionSyncWindow: BrowserWindow | undefined
+  const openSessionSyncWindow = (): void => {
+    if (sessionSyncWindow !== undefined && !sessionSyncWindow.isDestroyed()) { sessionSyncWindow.focus(); return }
+    const win = new BrowserWindow({
+      width: 600, height: 640, resizable: false, minimizable: false, maximizable: false, show: false,
+      title: currentDesktopLocale().messages.sessionSyncMenu, backgroundColor: '#121316', autoHideMenuBar: true,
+      ...(mainWindow === undefined || mainWindow.isDestroyed() ? {} : { parent: mainWindow }),
+      webPreferences: {
+        preload: fileURLToPath(new URL('./preload-session-sync.cjs', import.meta.url)),
+        sandbox: true, contextIsolation: true, nodeIntegration: false,
+      },
+    })
+    sessionSyncWindow = win
+    const off = sessionSync.subscribe((view: SessionSyncView) => {
+      if (!win.isDestroyed()) win.webContents.send(SESSION_SYNC_IPC.changed, view)
+    })
+    win.once('ready-to-show', () => { win.show() })
+    win.on('closed', () => { off(); if (sessionSyncWindow === win) sessionSyncWindow = undefined })
+    void win.loadURL(SESSION_SYNC_IPC.url).catch((error: unknown) => { console.error('desktop sync window failed to load:', error) })
+  }
+  sessionSync.startAutoSync()
+  app.on('will-quit', () => { sessionSync.stopAutoSync() })
+
   const refreshApplicationMenu = (): void => {
     Menu.setApplicationMenu(Menu.buildFromTemplate(usesCustomCaption(process.platform)
       ? windowsDevToolsShortcuts : [{
