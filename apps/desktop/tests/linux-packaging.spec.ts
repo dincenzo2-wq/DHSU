@@ -23,14 +23,14 @@ it('selects a native Linux x64 target with independent outputs and product ident
   expect(() => parseDesktopPackageInvocation(['--skip-notarization'], 'linux', 'x64')).toThrow('macOS')
   expect(desktopTargetBuildPaths('linux-x64').runtime).not.toBe(desktopTargetBuildPaths('win-x64').runtime)
   const config = createElectronBuilderConfig({ DSH_DESKTOP_UNSIGNED: '1' }, 'linux', 'x64')
-  expect(config.productName).toBe('DeepSeek Harness Uncensored')
+  expect(config.productName).toBe('DHSU')
   expect(config.appId).toBe('com.deepseek.dsh.uncensored')
   expect(config.linux).toMatchObject({ executableName: 'deepseek-harness-uncensored', syncDesktopName: true, target: ['deb', 'rpm', 'tar.gz'] })
   expect(config.deb.afterRemove).toMatch(/scripts[\\/]linux-after-remove\.sh$/u)
   expect(config.deb.fpm).toEqual(['--before-install', expect.stringMatching(/scripts[\\/]linux-deb-preinstall\.sh$/u)])
   expect(config.rpm.afterRemove).toMatch(/scripts[\\/]linux-after-remove\.sh$/u)
   expect(config.rpm.fpm).toEqual(['--rpm-posttrans', expect.stringMatching(/scripts[\\/]linux-rpm-posttrans\.sh$/u)])
-  expect(config.protocols).toEqual([{ name: 'DeepSeek Harness Uncensored', schemes: ['dshu'] }])
+  expect(config.protocols).toEqual([{ name: 'DHSU', schemes: ['dshu'] }])
   expect(config.publish).toEqual([{ provider: 'generic', url: 'https://github.com/dincenzo2-wq/DHSU/releases/latest/download/', channel: 'latest' }])
   // The Linux Host runs on the bundled Node, which reads plain files rather than the archive.
   expect(config.asarUnpack).toContain('**/dsh/**/*')
@@ -63,7 +63,7 @@ it('selects a native Linux arm64 target that publishes the Debian package withou
   expect(desktopTargetBuildPaths('linux-arm64').runtime).not.toBe(desktopTargetBuildPaths('linux-x64').runtime)
   const config = createElectronBuilderConfig({ DSH_DESKTOP_UNSIGNED: '1' }, 'linux', 'arm64')
   expect(config.productName).toBe('DeepSeekHarnessUncensored')
-  expect(config.linux.desktop?.entry.Name).toBe('DeepSeek Harness Uncensored')
+  expect(config.linux.desktop?.entry.Name).toBe('DHSU')
   expect(config.linux).toMatchObject({ target: ['deb', 'tar.gz'] })
   expect(linuxPackageFormats('x64')).toEqual(['deb', 'rpm', 'tar.gz'])
   expect(linuxPackageFormats('arm64')).toEqual(['deb', 'tar.gz'])
@@ -138,7 +138,7 @@ it('guards Linux command alternatives during upgrades and restores them for RPM 
   expect(afterRemove).toContain('upgrade|failed-upgrade|abort-install|abort-upgrade')
   expect(afterRemove).toContain("update-alternatives --remove '${executable}'")
   const posttrans = await readFile(new URL('../scripts/linux-rpm-posttrans.sh', import.meta.url), 'utf8')
-  expect(posttrans).toContain("if [ ! -x '/opt/DeepSeek Harness Uncensored/deepseek-harness-uncensored' ]")
+  expect(posttrans).toContain("if [ ! -x '/opt/DHSU/deepseek-harness-uncensored' ]")
   expect(posttrans).toContain("update-alternatives --install '/usr/bin/deepseek-harness-uncensored'")
 })
 
@@ -157,7 +157,7 @@ it.skipIf(process.platform === 'win32')('keeps alternatives across upgrades and 
 
   const afterRemove = (await readFile(join(import.meta.dirname, '../scripts/linux-after-remove.sh'), 'utf8'))
     .replaceAll('${executable}', 'deepseek-harness-uncensored')
-    .replaceAll('${sanitizedProductName}', 'DeepSeek Harness Uncensored')
+    .replaceAll('${sanitizedProductName}', 'DHSU')
     .replace("APPARMOR_PROFILE_DEST='/etc/apparmor.d/deepseek-harness-uncensored'", `APPARMOR_PROFILE_DEST='${join(root, 'profile')}'`)
   const afterRemovePath = join(root, 'after-remove.sh')
   await writeFile(afterRemovePath, afterRemove)
@@ -172,7 +172,7 @@ it.skipIf(process.platform === 'win32')('keeps alternatives across upgrades and 
   }
   for (const arg of ['0', 'remove', 'purge']) {
     expect(await callAfterRemove(arg))
-      .toBe('--remove deepseek-harness-uncensored /opt/DeepSeek Harness Uncensored/deepseek-harness-uncensored\n')
+      .toBe('--remove deepseek-harness-uncensored /opt/DHSU/deepseek-harness-uncensored\n')
   }
 
   const target = join(root, 'opt', 'deepseek-harness-uncensored')
@@ -185,9 +185,9 @@ it.skipIf(process.platform === 'win32')('keeps alternatives across upgrades and 
   await chmod(target, 0o755)
   await writeFile(profile, 'profile')
   const posttrans = (await readFile(join(import.meta.dirname, '../scripts/linux-rpm-posttrans.sh'), 'utf8'))
-    .replaceAll("'/opt/DeepSeek Harness Uncensored/deepseek-harness-uncensored'", `'${target}'`)
+    .replaceAll("'/opt/DHSU/deepseek-harness-uncensored'", `'${target}'`)
     .replaceAll("'/usr/bin/deepseek-harness-uncensored'", `'${link}'`)
-    .replaceAll("'/opt/DeepSeek Harness Uncensored/resources/apparmor-profile'", `'${profile}'`)
+    .replaceAll("'/opt/DHSU/resources/apparmor-profile'", `'${profile}'`)
     .replaceAll("'/etc/apparmor.d/deepseek-harness-uncensored'", `'${profileTarget}'`)
   const posttransPath = join(root, 'posttrans.sh')
   await writeFile(posttransPath, posttrans)

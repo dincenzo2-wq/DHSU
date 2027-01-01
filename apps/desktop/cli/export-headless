@@ -12,7 +12,7 @@ while [ -L "$launcher" ]; do
 done
 resources=$(CDPATH= cd -- "$(dirname -- "$launcher")/../../.." && pwd -P)
 case "$(uname -s)" in
-  Darwin) executable="$resources/../MacOS/DeepSeek Harness Uncensored" ;;
+  Darwin) executable="$resources/../MacOS/DHSU" ;;
   Linux) executable="$resources/../deepseek-harness-uncensored" ;;
   *) printf '%s\n' 'DSHU export requires macOS or Linux.' >&2; exit 1 ;;
 esac

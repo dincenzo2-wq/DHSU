@@ -7,7 +7,7 @@ export interface DesktopElectronBuilderConfig {
   readonly appId: string
   readonly copyright: string
   readonly artifactName: string
-  readonly protocols: readonly [{ readonly name: 'DeepSeek Harness Uncensored'; readonly schemes: readonly ['dshu'] }]
+  readonly protocols: readonly [{ readonly name: 'DHSU'; readonly schemes: readonly ['dshu'] }]
   readonly directories: {
     readonly output: string
   }
@@ -71,7 +71,7 @@ export interface DesktopElectronBuilderConfig {
     readonly fpm: readonly string[]
   }
   readonly nsis: {
-    readonly menuCategory: 'DeepSeek Harness Uncensored'
+    readonly menuCategory: 'DHSU'
     readonly uninstallDisplayName: '${productName}'
     readonly include: string
     readonly oneClick: false

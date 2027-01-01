@@ -12,7 +12,7 @@ dpkg --compare-versions "$2" le 2026.1215.4 || exit 0
 exec /usr/bin/perl -MCwd=abs_path -e '
     use strict;
     use warnings;
-    my $root = "/opt/DeepSeek Harness Uncensored";
+    my $root = "/opt/DHSU";
     my %override;
     open my $overrides, "-|", "dpkg-statoverride", "--list" or die $!;
     while (<$overrides>) {

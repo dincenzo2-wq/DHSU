@@ -123,7 +123,7 @@ it('selects the Debian data member after an odd-sized member and rejects a trunc
     const bytes = await readFile(deb)
     await writeFile(deb, bytes.subarray(0, -5))
     await expect(verifyLinuxDebianArchive(deb, application, 'x64')).rejects.toThrow('member exceeds the package size')
-  }, 'opt/DeepSeek Harness Uncensored', { metadata: true })
+  }, 'opt/DHSU', { metadata: true })
 })
 
 it('requires the arm64 Debian launcher and sandbox root without spaces', async () => {
@@ -138,7 +138,7 @@ it('rejects Debian metadata that other accounts cannot read', async () => {
   await withArchive(0o755, async (archive, application) => {
     await expect(verifyLinuxDebianArchive(await writeDeb(archive), application, 'x64'))
       .rejects.toThrow('file is not readable by other users: usr/share/applications/deepseek-harness-uncensored.desktop')
-  }, 'opt/DeepSeek Harness Uncensored', {
+  }, 'opt/DHSU', {
     metadata: true,
     modeFor: path => path.endsWith('.desktop') ? 0o600 : undefined,
   })

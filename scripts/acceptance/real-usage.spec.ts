@@ -16,7 +16,7 @@ it.each(['darwin', 'win32'] as const)('reads the archived runtime through Electr
   const layout = resolveLayout('installed', platform)
   expect(layout.electron).toBe(true)
   expect(layout.executable).toBe(join('installed', platform === 'darwin'
-    ? 'Contents/MacOS/DeepSeek Harness Uncensored' : 'DeepSeek Harness Uncensored.exe'))
+    ? 'Contents/MacOS/DHSU' : 'DHSU.exe'))
   expect(layout.runtimeRoot).toBe(join(layout.asar, 'dsh'))
 })
 

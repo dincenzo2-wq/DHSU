@@ -134,7 +134,7 @@ function mount(
 describe('WelcomeNotice', () => {
   it('uses the exact owner copy in both GUI locales', () => {
     expect(WELCOME_NOTICE_COPY.en).toEqual({
-      title: 'DeepSeek Harness Uncensored',
+      title: 'DHSU',
       body: 'Explore the Unknown, More Freely',
       continueLabel: 'Start',
     })

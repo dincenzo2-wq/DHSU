@@ -58,13 +58,13 @@ Write-Host "web app   $webLauncher"
 
 $icon = Join-Path $RepositoryRoot 'apps\desktop\resources\icon-windows.ico'
 $shell = New-Object -ComObject WScript.Shell
-$shortcutName = 'DeepSeek Harness Uncensored.lnk'
+$shortcutName = 'DHSU.lnk'
 foreach ($dir in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {
     if ([string]::IsNullOrEmpty($dir)) { continue }
     $link = $shell.CreateShortcut((Join-Path $dir $shortcutName))
     $link.TargetPath = $webLauncher
     $link.WorkingDirectory = $env:USERPROFILE
-    $link.Description = 'DeepSeek Harness Uncensored'
+    $link.Description = 'DHSU'
     if (Test-Path -LiteralPath $icon) { $link.IconLocation = $icon }
     $link.Save()
     Write-Host "shortcut  $(Join-Path $dir $shortcutName)"

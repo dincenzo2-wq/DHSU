@@ -1,6 +1,6 @@
 [
   {
-    "label": "关于 DeepSeek Harness Uncensored"
+    "label": "关于 DHSU"
   },
   {
     "type": "separator"
@@ -23,7 +23,7 @@
   },
   {
     "role": "hide",
-    "label": "隐藏 DeepSeek Harness Uncensored"
+    "label": "隐藏 DHSU"
   },
   {
     "role": "hideOthers",
@@ -38,6 +38,6 @@
   },
   {
     "role": "quit",
-    "label": "退出 DeepSeek Harness Uncensored"
+    "label": "退出 DHSU"
   }
 ]

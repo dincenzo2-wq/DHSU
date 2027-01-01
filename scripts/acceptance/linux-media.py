@@ -116,7 +116,7 @@ def check_icons(root, app):
 def composer_page(context):
     for _ in range(120):
         for page in context.pages:
-            welcome = page.get_by_role("dialog", name="DeepSeek Harness Uncensored", exact=True)
+            welcome = page.get_by_role("dialog", name="DHSU", exact=True)
             enter = ("Start", "开始", "Enter DSHU", "直接进入")
             for label in (*enter, "Continue", "Skip", "Skip for now", "继续", "跳过"):
                 scope = welcome if label in enter else page

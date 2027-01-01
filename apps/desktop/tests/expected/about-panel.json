@@ -2,14 +2,14 @@
   "darwin:en-US": {
     "menu": [
       {
-        "label": "About DeepSeek Harness Uncensored"
+        "label": "About DHSU"
       },
       {
         "type": "separator"
       }
     ],
     "options": {
-      "applicationName": "DeepSeek Harness Uncensored",
+      "applicationName": "DHSU",
       "applicationVersion": "1.0.0",
       "version": "",
       "copyright": "",
@@ -19,14 +19,14 @@
   "darwin:zh-CN": {
     "menu": [
       {
-        "label": "关于 DeepSeek Harness Uncensored"
+        "label": "关于 DHSU"
       },
       {
         "type": "separator"
       }
     ],
     "options": {
-      "applicationName": "DeepSeek Harness Uncensored",
+      "applicationName": "DHSU",
       "applicationVersion": "1.0.0",
       "version": "",
       "copyright": "",
@@ -36,14 +36,14 @@
   "win32:zh-CN": {
     "menu": [
       {
-        "label": "关于 DeepSeek Harness Uncensored"
+        "label": "关于 DHSU"
       },
       {
         "type": "separator"
       }
     ],
     "options": {
-      "applicationName": "DeepSeek Harness Uncensored",
+      "applicationName": "DHSU",
       "applicationVersion": "1.0.0",
       "version": "",
       "copyright": "",
@@ -53,14 +53,14 @@
   "win32:en-US": {
     "menu": [
       {
-        "label": "About DeepSeek Harness Uncensored"
+        "label": "About DHSU"
       },
       {
         "type": "separator"
       }
     ],
     "options": {
-      "applicationName": "DeepSeek Harness Uncensored",
+      "applicationName": "DHSU",
       "applicationVersion": "1.0.0",
       "version": "",
       "copyright": "",

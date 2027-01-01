@@ -54,7 +54,7 @@ import {
  * @returns {object} electron-builder configuration.
  */
 /** Product name every packaged artifact, shortcut, and smoke test addresses. */
-export const DESKTOP_PRODUCT_NAME = 'DeepSeek Harness Uncensored'
+export const DESKTOP_PRODUCT_NAME = 'DHSU'
 
 export function createElectronBuilderConfig(
   env = process.env,
@@ -140,7 +140,7 @@ export function createElectronBuilderConfig(
   const packaged = resolveDesktopBuildCommit(env)
   return {
     appId,
-    protocols: [{ name: 'DeepSeek Harness Uncensored', schemes: ['dshu'] }],
+    protocols: [{ name: 'DHSU', schemes: ['dshu'] }],
     ...(calendarVersion === undefined ? {} : { buildVersion: displayVersion }),
     extraMetadata: {
       name: 'deepseek-harness-uncensored',

@@ -13,7 +13,7 @@ export const LINUX_LAUNCHERS: ReadonlySet<string> = new Set(['deepseek-harness-u
 export const LINUX_APPLICATION_FILES = [...LINUX_LAUNCHERS, 'resources/app.asar', 'resources/tray.png'] as const
 
 /** Installation directory shared by the x64 DEB and RPM. */
-export const LINUX_APPLICATION_DIRECTORY = 'opt/DeepSeek Harness Uncensored'
+export const LINUX_APPLICATION_DIRECTORY = 'opt/DHSU'
 
 /** Icon sizes the Linux desktop entry and hicolor theme must provide. */
 export const LINUX_ICON_SIZES = [16, 24, 32, 48, 64, 128, 256, 512] as const

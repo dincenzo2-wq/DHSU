@@ -32,7 +32,7 @@ function ok(stdout = '', stderr = '') {
 async function createPackagedMacContext(config: ReturnType<typeof createElectronBuilderConfig>) {
   const appOutDir = await mkdtemp(join(tmpdir(), 'dshu-macos-aftersign-'))
   onTestFinished(() => rm(appOutDir, { recursive: true, force: true }))
-  const productFilename = 'DeepSeek Harness Uncensored'
+  const productFilename = 'DHSU'
   const appPath = resolve(appOutDir, `${productFilename}.app`)
   const resourcesDir = join(appPath, 'Contents', 'Resources')
   const updaterCacheDirName = 'deepseek-harness-uncensored-updater'

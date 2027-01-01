@@ -9,7 +9,7 @@
 /** Android PRoot Fedora 45 runtime briefing appended when environmentPrompt is enabled. */
 export const ANDROID_PROOT_EN = `## Runtime environment: Android local PRoot Fedora 45
 
-This session runs inside DeepSeek Harness Uncensored (DSHU)'s bundled offline Linux environment on an Android device:
+This session runs inside DHSU (DSHU)'s bundled offline Linux environment on an Android device:
 
 - **Container and privilege limits**: The runtime is a PRoot-hosted Fedora 45 (\`aarch64\` or \`x86_64\`). \`USER=root\` is emulated by PRoot rather than real device root. There is no \`systemd\`, kernel modules, Docker, \`iptables\`, TUN/VPN, or desktop display server (no \`xdg-open\` / X11 / Wayland); do not rely on system daemons, kernel network rewrites, or launching GUI windows.
 - **Shared storage and safety**: Home \`~\` and the default workspace \`~/work\` are shared directly with the app's Files and Terminal panels. \`~/.dsh-uncensored\` stores settings, credentials, and session logs; always verify paths before cleanup or overwrite.

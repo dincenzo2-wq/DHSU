@@ -23,8 +23,8 @@ export function resolveLayout(app, platform) {
   let executable
   switch (platform) {
     case 'linux': executable = join(resources, 'runtime', 'primary-runtime', 'dependencies', 'node', 'bin', 'node'); break
-    case 'darwin': executable = join(app, 'Contents', 'MacOS', 'DeepSeek Harness Uncensored'); break
-    case 'win32': executable = join(app, 'DeepSeek Harness Uncensored.exe'); break
+    case 'darwin': executable = join(app, 'Contents', 'MacOS', 'DHSU'); break
+    case 'win32': executable = join(app, 'DHSU.exe'); break
     default: throw new Error('Unsupported desktop platform ' + platform)
   }
   const runtimeRoot = join(platform === 'linux' ? asar + '.unpacked' : asar, 'dsh')

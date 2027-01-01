@@ -34,7 +34,7 @@ describe('THIRD_PARTY_NOTICES.md', () => {
   }, async () => {
     const generated = await render()
     expect(generated).toContain('It depends on the third-party software listed below.')
-    expect(generated).toContain('DeepSeek Harness Uncensored is licensed under [GPL-3.0-or-later](LICENSE)')
+    expect(generated).toContain('DHSU is licensed under [GPL-3.0-or-later](LICENSE)')
     expect(generated).toContain('LICENSES/deepseek-harness-MIT.txt')
     expect(generated).toContain('LICENSES/dsh-purge-MIT.txt')
     expect(generated).toContain('[Fedora package inventory](apps/android/runtime/fedora.lock)')

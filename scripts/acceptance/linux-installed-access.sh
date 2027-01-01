@@ -2,7 +2,7 @@
 # Run inside a clean DEB/RPM installation as an account other than the package owner.
 set -eu
 name=deepseek-harness-uncensored
-app='/opt/DeepSeek Harness Uncensored'
+app='/opt/DHSU'
 if [ "$(uname -m)" = aarch64 ]; then
     app='/opt/DeepSeekHarnessUncensored'
 fi
@@ -24,7 +24,7 @@ case "${1:-}" in
     done
     [ "$(readlink -f "/usr/bin/$name")" = "$app/$name" ] && [ -x "/usr/bin/$name" ] || fail "/usr/bin/$name"
     grep -q "^Icon=$name$" "$entry" || fail "desktop icon reference"
-    grep -Fxq 'Name=DeepSeek Harness Uncensored' "$entry" || fail "desktop product name"
+    grep -Fxq 'Name=DHSU' "$entry" || fail "desktop product name"
     grep -Fq "$app/$name" "$entry" || fail "desktop executable path"
     ;;
   removed)

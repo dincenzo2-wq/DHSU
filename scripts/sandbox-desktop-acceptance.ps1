@@ -18,8 +18,8 @@ param(
   [Parameter(Mandatory = $true, ParameterSetName = 'Acceptance')][string]$InstallerPath,
   [Parameter(Mandatory = $true)][string]$OutDir,
   [Parameter(Mandatory = $true, ParameterSetName = 'Accessibility')][long]$ProbeWindow,
-  [string]$ExeName = 'DeepSeek Harness Uncensored.exe',
-  [string]$ProductName = 'DeepSeek Harness Uncensored',
+  [string]$ExeName = 'DHSU.exe',
+  [string]$ProductName = 'DHSU',
   [int]$BootTimeoutSeconds = 240,
   [int]$SettleSeconds = 6,
   [double]$MinimumContentSpread = 10

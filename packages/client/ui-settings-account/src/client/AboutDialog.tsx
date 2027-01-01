@@ -150,7 +150,8 @@ export function AboutDialog({ t, close, open = true, openUpdates }: {
           <span className={css.edition}>{t('aboutEdition')}</span></div>
         <h2 className={css.product}>{t('productName')}</h2>
         <p className={css.slogan}>{t('aboutSlogan')}</p>
-        <div className={css.author}><span>{t('aboutAuthor')}</span><a href="https://github.com/Water-Run" target="_blank" rel="noreferrer">{t('aboutAuthorName')}</a></div>
+        <div className={css.author}><span>{t('aboutAuthor')}</span><a href="https://github.com/dincenzo2-wq" target="_blank" rel="noreferrer">{t('aboutAuthorName')}</a></div>
+        <p className={css.slogan}>{t('aboutOriginalFork')}</p>
         <dl className={css.build}>
           <div className={css.versionRow}><dt>{t('forkVersion')}</dt><dd className={css.version}>{recorded(version, t('developmentBuild'))}</dd></div>
           <div><dt>{t('aboutBuiltOn')}</dt><dd>{formatWhen(process.env.DSH_CLIENT_BUILD_TIME, t('unknownBuild'), t)}</dd></div>

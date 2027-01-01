@@ -43,8 +43,8 @@ it('shows the application icon with its name as the tooltip and an Open / Quit m
   const f = setup()
   expect(native.createFromPath).toHaveBeenCalledWith('C:/app/resources/tray.ico')
   expect(f.native.image).toEqual({ path: 'C:/app/resources/tray.ico' })
-  expect(f.native.setToolTip).toHaveBeenCalledWith('DeepSeek Harness Uncensored')
-  expect(labels(native.menus[0]!)).toEqual(['Open DeepSeek Harness Uncensored', 'separator', 'Quit DeepSeek Harness Uncensored'])
+  expect(f.native.setToolTip).toHaveBeenCalledWith('DHSU')
+  expect(labels(native.menus[0]!)).toEqual(['Open DHSU', 'separator', 'Quit DHSU'])
   expect(f.native.setContextMenu).toHaveBeenCalledWith({ template: native.menus[0] })
 })
 
@@ -63,7 +63,7 @@ it('relabels the menu in the current locale and ignores relabel after disposal',
   const f = setup()
   f.setLocale('zh')
   f.tray.relabel()
-  expect(labels(native.menus[1]!)).toEqual(['打开 DeepSeek Harness Uncensored', 'separator', '退出 DeepSeek Harness Uncensored'])
+  expect(labels(native.menus[1]!)).toEqual(['打开 DHSU', 'separator', '退出 DHSU'])
   f.tray.dispose()
   f.tray.dispose()
   expect(f.native.destroy).toHaveBeenCalledOnce()
@@ -75,7 +75,7 @@ it('keeps the tray focused on reopening, running conversations, repository and q
   const tray = new DesktopTray({ iconPath: 'tray.ico', locale: () => resolveDesktopLocale('zh'),
     open: vi.fn(), quit: vi.fn(), openSession: vi.fn(), repository: vi.fn() })
   expect(labels(native.menus[0]!)).toEqual([
-    '打开 DeepSeek Harness Uncensored', '进行中的会话', 'GitHub 仓库', 'separator', '退出 DeepSeek Harness Uncensored',
+    '打开 DHSU', '进行中的会话', 'GitHub 仓库', 'separator', '退出 DHSU',
   ])
   tray.dispose()
 })

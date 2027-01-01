@@ -35,7 +35,7 @@ it.each([
   f.notice.close(f.hide)
   expect(f.hide).not.toHaveBeenCalled()
   expect(existsSync(f.markerPath)).toBe(false)
-  expect(f.show).toHaveBeenCalledExactlyOnceWith({ type: 'info', title: 'DeepSeek Harness Uncensored',
+  expect(f.show).toHaveBeenCalledExactlyOnceWith({ type: 'info', title: 'DHSU',
     message, buttons: ['确认'], defaultId: 0, cancelId: -1 })
   expect(f.focus).toHaveBeenCalledOnce()
   f.response.resolve({ response: 0, checkboxChecked: false })

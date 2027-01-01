@@ -52,7 +52,7 @@ describe('desktop macOS release signature', () => {
   it('loads release identifiers from the environment and requires code signing', async () => {
     const { createElectronBuilderConfig } = await import('../electron-builder.config.mjs')
     const config = createElectronBuilderConfig(RELEASE_ENVIRONMENT, 'darwin', 'arm64')
-    expect(config.protocols).toEqual([{ name: 'DeepSeek Harness Uncensored', schemes: ['dshu'] }])
+    expect(config.protocols).toEqual([{ name: 'DHSU', schemes: ['dshu'] }])
     expect(portablePath(config.directories.output)).toContain('/.desktop-build/targets/mac-arm64/artifacts')
     expect(config.mac.extendInfo.NSLocalNetworkUsageDescription).toContain('local network')
     expect(config.mac.extendInfo.NSMicrophoneUsageDescription).toContain('microphone')
@@ -223,7 +223,7 @@ describe('desktop macOS release signature', () => {
   it('validates ad-hoc hardened runtime details, stable designated requirements, and required entitlements', () => {
     const appId = 'com.deepseek.dsh.uncensored'
     const adHocDetails = [
-      'Executable=/Applications/DeepSeek Harness Uncensored.app/Contents/MacOS/DeepSeek Harness Uncensored',
+      'Executable=/Applications/DHSU.app/Contents/MacOS/DHSU',
       `Identifier=${appId}`,
       'CodeDirectory v=20500 size=773 flags=0x10002(adhoc,runtime) hashes=13+7 location=embedded',
       'Signature=adhoc',

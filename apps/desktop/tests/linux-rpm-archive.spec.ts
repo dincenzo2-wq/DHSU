@@ -4,7 +4,7 @@ import { Readable } from 'node:stream'
 import { describe, expect, it } from 'vitest'
 import { readLinuxRpmPayloadFiles } from '../scripts/verify-linux-rpm-archive.ts'
 
-const APPLICATION_PREFIX = 'opt/DeepSeek Harness Uncensored/'
+const APPLICATION_PREFIX = 'opt/DHSU/'
 const TRAILER = 'TRAILER!!!'
 
 interface FixtureEntry {

@@ -11,7 +11,7 @@ import { withPackagedSmokePath } from './packaged-smoke-path.ts'
 import { verifyElectronNotices } from './verify-runtime-archive.ts'
 
 /** Product name the packaged application is built under. */
-const DESKTOP_PRODUCT_NAME = 'DeepSeek Harness Uncensored'
+const DESKTOP_PRODUCT_NAME = 'DHSU'
 
 const paths = resolveDesktopTargetBuildPaths()
 const { values } = parseArgs({ options: { unsigned: { type: 'boolean', default: false }, 'skip-notarization': { type: 'boolean', default: false } }, allowPositionals: false })

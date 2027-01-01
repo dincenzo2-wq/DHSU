@@ -95,7 +95,7 @@ it.each([en, zh])('shows the maintainer and separates product and foundation ver
   vi.stubEnv('DSH_CLIENT_DEFENSE_COMMIT', '22a2a5f0a3016efd5ecf83d77512d5db2d01ce0a')
   vi.stubGlobal('fetch', vi.fn(async () => Response.json([])))
   render(<AboutDialog t={makeTranslate(locale)} close={vi.fn()} />)
-  expect(screen.getByRole('link', { name: 'WaterRun' }).getAttribute('href')).toBe('https://github.com/Water-Run')
+  expect(screen.getByRole('link', { name: 'dincenzo2-wq' }).getAttribute('href')).toBe('https://github.com/dincenzo2-wq')
   expect(screen.getByRole('link', { name: locale.aboutBasedOn.replace('{version}', '0.2.2-rc.5') }).getAttribute('href'))
     .toBe('https://github.com/deepseek-ai/deepseek-harness/commit/9c2670d3bce5275e0d1610272958121af87787bb')
   expect(screen.getByRole('link', { name: locale.licenseName }).getAttribute('href')).toMatch(/\/blob\/abc1234\/LICENSE$/u)

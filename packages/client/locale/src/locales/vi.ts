@@ -33,7 +33,7 @@ export const vi = {
   'collapse': 'Thu gọn',
   'expand': 'Mở rộng',
   'back': 'Quay lại',
-  'brand.localBuild': 'DeepSeek Harness Uncensored',
+  'brand.localBuild': 'DHSU',
   'workspace.defaultName': 'Workspace mặc định',
   'workspace.none': 'Làm việc không cần workspace',
   'unknown': 'Không xác định',

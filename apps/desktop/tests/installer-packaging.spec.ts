@@ -29,7 +29,7 @@ describe('installer preparation preserves application dependencies', () => {
     const config = createElectronBuilderConfig({ DSH_DESKTOP_UNSIGNED: '1' }, 'win32', 'x64')
     expect(config.appId).toBe('com.deepseek.dsh.uncensored')
     expect(config.extraMetadata.name).toBe('deepseek-harness-uncensored')
-    expect(config.protocols).toEqual([{ name: 'DeepSeek Harness Uncensored', schemes: ['dshu'] }])
+    expect(config.protocols).toEqual([{ name: 'DHSU', schemes: ['dshu'] }])
   })
   it.each(['win32', 'darwin'] as const)('keeps Stagehand extension resources outside ASAR on %s', async (platform) => {
     const { createElectronBuilderConfig } = await import('../scripts/electron-builder-config.mjs')
@@ -77,11 +77,11 @@ describe('installer preparation preserves application dependencies', () => {
         metadata: { value: metadata },
       })
       const appInfo = new AppInfo(metadataPackager, undefined)
-      expect(appInfo.companyName).toBe('WaterRun')
-      expect(appInfo.copyright).toBe(`Copyright © ${new Date().getFullYear()} DeepSeek Harness Uncensored`)
+      expect(appInfo.companyName).toBe('dincenzo2-wq')
+      expect(appInfo.copyright).toBe(`Copyright © ${new Date().getFullYear()} DHSU`)
       if (platform === 'win32') {
-        expect(expandMacro(config.nsis.uninstallDisplayName, null, appInfo, {}, false)).toBe('DeepSeek Harness Uncensored')
-        expect(config.nsis.menuCategory).toBe('DeepSeek Harness Uncensored')
+        expect(expandMacro(config.nsis.uninstallDisplayName, null, appInfo, {}, false)).toBe('DHSU')
+        expect(config.nsis.menuCategory).toBe('DHSU')
         expect(config.nsis.installerLanguages).toEqual(readInstallerLocales().map(locale => locale.id))
       }
       const aboutIcon = config.extraResources.find(resource => resource.to === 'icon.png')
@@ -133,7 +133,7 @@ describe('installer preparation preserves application dependencies', () => {
     expect(config.buildVersion).toBe(config.extraMetadata?.dshDisplayVersion)
     expect(config.extraMetadata.shortVersionWindows).toBe(config.buildVersion)
     expect(config.extraMetadata.name).toBe('deepseek-harness-uncensored')
-    expect(config.productName).toBe('DeepSeek Harness Uncensored')
+    expect(config.productName).toBe('DHSU')
   })
 
   it('packages every preload entry point the shell loads', async () => {

@@ -36,7 +36,7 @@ const BRAND_ARTWORK: Readonly<Record<string, string>> = {
   'apps/web/public/icon-192.png': '9449db15ff78ea13f133b2c947c878dccb73586381f76345a95f31d2c2b429ef',
   'apps/web/public/icon-512.png': '8c024021af51165c10fc4612d1238508fb406b483f4abfd63a3e6768434d4c9a',
   'apps/web/public/icon-maskable-512.png': '908bfb2fdc4957175ee6e2b4fa9553b37df319ebc8871a91ce79dcb8666e39ac',
-  'apps/web/public/manifest.webmanifest': '084e5d06d162b4afb74b23c608fbca9ded917ed288d0939c39a322c53a3a1a2c',
+  'apps/web/public/manifest.webmanifest': 'b3c230afd032a063219222eeb07bddceb293ec37c64ebf107b8a3f439a61cb3a',
 }
 
 /** Installer and desktop strings that name the product, and the languages that must say so. */
@@ -113,15 +113,15 @@ describe('product naming', () => {
     for (const key of PRODUCT_STRING_KEYS) {
       const matches = [...copy.matchAll(new RegExp(`^\\s*${key}: '([^']*)',$`, 'gmu'))]
       expect(matches.length, key).toBeGreaterThanOrEqual(2)
-      for (const match of matches) expect(match[1], `${key}: ${match[1]}`).toContain('Uncensored')
+      for (const match of matches) expect(match[1], `${key}: ${match[1]}`).toContain('DHSU')
     }
   })
 
   it('titles the web shell and its installable manifest as DSHU', () => {
-    expect(text('apps/web/index.html')).toContain('<title>DeepSeek Harness Uncensored</title>')
+    expect(text('apps/web/index.html')).toContain('<title>DHSU</title>')
     expect(text('apps/web/index.html')).toContain('content="DSHU"')
     const manifest = JSON.parse(text('apps/web/public/manifest.webmanifest')) as { name?: string; short_name?: string }
-    expect(manifest.name).toBe('DeepSeek Harness Uncensored')
+    expect(manifest.name).toBe('DHSU')
     expect(manifest.short_name).toBe('DSHU')
   })
 

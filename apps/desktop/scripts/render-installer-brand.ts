@@ -21,7 +21,7 @@ export async function renderInstallerBrand(appearance: 'light' | 'dark', scale: 
 <rect width="100%" height="100%" fill="${background}"/>
 <g text-anchor="middle" font-family="Segoe UI, Arial, sans-serif">
 <text x="300" y="141" font-size="30" font-weight="600" letter-spacing="3" fill="${ink}">DSHU</text>
-<text x="300" y="179" font-size="18" fill="${secondary}">DeepSeek Harness Uncensored</text>
+<text x="300" y="179" font-size="18" fill="${secondary}">DHSU</text>
 </g></svg>`
   return sharp(Buffer.from(artwork), { density: 72 * scale }).resize(width * scale, height * scale).png().toBuffer()
 }

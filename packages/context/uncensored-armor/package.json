@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-uncensored-armor",
-  "description": "The built-in armor prompt of DeepSeek Harness Uncensored, mounted as a first-party prompt section",
+  "description": "The built-in armor prompt of DHSU, mounted as a first-party prompt section",
   "publishConfig": {
     "access": "public"
   },

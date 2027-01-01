@@ -1,13 +1,12 @@
 {
   "name": "@deepseek-ai/dsh-desktop",
-  "description": "DeepSeek Harness Uncensored (DSHU) desktop application",
+  "description": "DHSU desktop application",
   "version": "2026.12.31.0",
   "private": true,
   "license": "GPL-3.0-or-later",
   "author": {
-    "name": "WaterRun",
-    "url": "https://github.com/Water-Run",
-    "email": "linzhangrun49@gmail.com"
+    "name": "dincenzo2-wq",
+    "url": "https://github.com/dincenzo2-wq"
   },
   "type": "module",
   "main": "lib/main.js",
@@ -111,6 +110,6 @@
     "@deepseek-ai/dsh-host-authentication-desktop": "workspace:*",
     "@deepseek-ai/dsh-host-webserver": "workspace:*"
   },
-  "homepage": "https://github.com/Water-Run/deepseek-harness-uncensored",
+  "homepage": "https://github.com/dincenzo2-wq/DHSU",
   "desktopName": "deepseek-harness-uncensored.desktop"
 }

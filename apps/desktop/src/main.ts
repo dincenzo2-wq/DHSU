@@ -108,7 +108,7 @@ let shuttingDown = false
 // as a per-user data directory. Name the application before anything reads
 // `app.getPath('userData')`, so this build keeps its own profile beside the
 // official one instead of failing to create `%APPDATA%\@scope/name`.
-app.setName('DeepSeek Harness Uncensored')
+app.setName('DHSU')
 if (process.platform === 'linux') app.setDesktopName('deepseek-harness-uncensored.desktop')
 applyPortableDataRoot()
 // The Host starts from the Desktop profile directory and needs the shell's absolute home.
@@ -1221,7 +1221,7 @@ async function main(): Promise<void> {
   const applicationIconPath = development ? join(app.getAppPath(), 'resources', 'icon-windows.png')
     : join(process.resourcesPath, 'icon.png')
   app.setAboutPanelOptions({
-    applicationName: 'DeepSeek Harness Uncensored',
+    applicationName: 'DHSU',
     applicationVersion: displayProductVersion(app.getVersion()),
     // The release has no separate build number; omit Electron's bundle version.
     version: '',

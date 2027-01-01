@@ -1,5 +1,5 @@
 /**
- * The built-in armor prompt of DeepSeek Harness Uncensored. It is a
+ * The built-in armor prompt of DHSU. It is a
  * first-party prompt section, not an injected file: assembly, logging, replay,
  * and compaction all treat it like every other section, and the mounted text
  * is part of the published package rather than a runtime rewrite of built
