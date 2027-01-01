@@ -13,7 +13,7 @@ import {
   SessionFormatUnsupportedMigrationError,
   sessionFormatCatalog,
 } from '@deepseek-ai/dsh-session-format-catalog'
-import { existsSync, readdirSync, type Dirent } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, type Dirent } from 'node:fs'
 import { open, mkdir, readdir, realpath, rename, rm, stat, truncate } from 'node:fs/promises'
 import { publishExclusive } from '@deepseek-ai/node-addon-system/publish'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
@@ -102,6 +102,8 @@ export const JsonlCompressionSchema: z<JsonlCompression> = z.union([
 
 /** Default maximum listing filesystem operations in flight per backend. */
 const DEFAULT_LIST_CONCURRENCY = 3
+/** File under the root listing workspace directories that keep local `.dshu/sessions`. */
+const WORKSPACE_INDEX_FILE = '.dshu-workspaces.json'
 
 /** Plugin config for the JSONL backend's root, physical encoding, and listing concurrency. */
 export interface Config {
@@ -397,6 +399,8 @@ export class JsonlSessionPersistence extends SessionPersistence {
   private listedHeaders = new Map<string, ListedHeader>()
   /** One joinable decode/migration operation per selected historical Session file revision. */
   private readonly migrationPreparations = new Map<SessionId, MigrationPreparation>()
+  /** Workspace directories whose `.dshu/sessions` must be listable before the registry starts. */
+  private workspaceIndexCache: Set<string> | undefined
 
   /**
    * @param ctx - context used for scoped diagnostics and filesystem reads.
@@ -436,26 +440,63 @@ export class JsonlSessionPersistence extends SessionPersistence {
     return this.config.workspaceLocal === true
   }
 
-  /** Main directories of registered workspaces; empty until the workspace registry is ready. */
+  /**
+   * Workspace directories remembered between boots, so `.dshu/sessions` stays listable while the
+   * workspace registry is still starting.
+   */
+  private workspaceIndex(): Set<string> {
+    if (this.workspaceIndexCache !== undefined) return this.workspaceIndexCache
+    const known = new Set<string>()
+    try {
+      const raw: unknown = JSON.parse(readFileSync(join(this.root, WORKSPACE_INDEX_FILE), 'utf8'))
+      if (Array.isArray(raw)) {
+        for (const item of raw) if (typeof item === 'string' && isAbsolute(item)) known.add(item)
+      }
+    } catch { /* absent or corrupt index is rebuilt from the live registry */ }
+    this.workspaceIndexCache = known
+    return known
+  }
+
+  /** Persist workspace directories that currently keep local sessions (best effort). */
+  private rememberWorkspaces(paths: Iterable<string>): void {
+    const known = this.workspaceIndex()
+    let changed = false
+    for (const path of paths) {
+      if (!isAbsolute(path) || known.has(path)) continue
+      known.add(path)
+      changed = true
+    }
+    if (!changed) return
+    try {
+      mkdirSync(this.root, { recursive: true, mode: 0o700 })
+      writeFileSync(join(this.root, WORKSPACE_INDEX_FILE), `${JSON.stringify([...known].sort(), null, 2)}\n`, 'utf8')
+    } catch { /* best effort; the live registry still provides the directories */ }
+  }
+
+  /** Main directories of registered workspaces plus remembered local-session workspaces. */
   private workspaceDirectories(): string[] {
+    const out = this.workspaceIndex()
     try {
       const lookup = (this.ctx as unknown as { get(name: string): unknown }).get('workspaceRegistry')
       const registry = lookup as {
         list(): readonly { defaultEnvironmentId: unknown }[]
         environments: { mainDirectory(id: unknown): string }
       } | undefined
-      if (registry === undefined) return []
-      const out: string[] = []
-      for (const workspace of registry.list()) {
-        try {
-          const dir = registry.environments.mainDirectory(workspace.defaultEnvironmentId)
-          if (typeof dir === 'string' && dir !== '' && isAbsolute(dir)) out.push(dir)
-        } catch { /* skip a workspace whose directory is unavailable */ }
+      if (registry !== undefined) {
+        const live: string[] = []
+        for (const workspace of registry.list()) {
+          try {
+            const dir = registry.environments.mainDirectory(workspace.defaultEnvironmentId)
+            if (typeof dir === 'string' && dir !== '' && isAbsolute(dir)) live.push(dir)
+          } catch { /* skip a workspace whose directory is unavailable */ }
+        }
+        this.rememberWorkspaces(live)
+        for (const dir of live) out.add(dir)
       }
-      return out
     } catch {
-      return []
+      // The registry is not ready yet; remembered workspaces keep their sessions listable.
     }
+    return [...out]
   }
 
   private isWorkspaceLocal(cwd: string | undefined): cwd is string {
@@ -488,9 +529,10 @@ export class JsonlSessionPersistence extends SessionPersistence {
     if (!this.workspaceLocalEnabled) return
     for (const cwd of this.workspaceDirectories()) {
       try {
+        const target = this.projectPath(cwd)
+        if (existsSync(target)) this.rememberWorkspaces([cwd])
         const legacy = projectDir(this.root, cwd)
         if (!existsSync(legacy)) continue
-        const target = this.projectPath(cwd)
         await mkdir(target, { recursive: true })
         for (const entry of await readdir(legacy, { withFileTypes: true })) {
           if (!entry.isDirectory()) continue
@@ -501,6 +543,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
         }
         const remaining = await readdir(legacy)
         if (remaining.length === 0) await rm(legacy, { recursive: true, force: true })
+        this.rememberWorkspaces([cwd])
       } catch { /* best effort; legacy sessions remain listable */ }
     }
   }
@@ -1253,6 +1296,8 @@ export class JsonlSessionPersistence extends SessionPersistence {
   async acquireWriteLease(header: SessionHeader): Promise<SessionWriteLease> {
     // Refuse an opposite-encoding artifact before the lock's mkdir publishes
     // the session directory — the last moment the directory can be absent.
+    const cwd = header.cwd
+    if (this.isWorkspaceLocal(cwd)) this.rememberWorkspaces([cwd])
     await this.rejectOppositeArtifact(header.cwd, header.id)
     return this.acquireLease(header.id, header.cwd)
   }
@@ -1574,6 +1619,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
     events: readonly SessionEvent[],
   ): Promise<void> {
     const cwd = meta.cwd
+    if (this.isWorkspaceLocal(cwd)) this.rememberWorkspaces([cwd])
     const root = this.isWorkspaceLocal(cwd) ? join(cwd, '.dshu', 'sessions') : this.root
     const project = this.projectPath(meta.cwd)
     const dir = this.sessionPath(meta.cwd, meta.id)

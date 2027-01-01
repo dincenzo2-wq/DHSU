@@ -8,7 +8,9 @@
 import { randomUUID } from 'node:crypto'
 import type {} from '@deepseek-ai/dsh-session/context'
 import { brandString } from '@deepseek-ai/dsh-brand'
+import { existsSync } from 'node:fs'
 import { mkdir, stat } from 'node:fs/promises'
+import { join } from 'node:path'
 import { Context, Service } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import pLimit, { type LimitFunction } from 'p-limit'
@@ -818,7 +820,41 @@ export class WorkspaceRegistry extends Service {
       }
       throw error
     }
+    try {
+      await this.attachExistingSessions(entity, canonical)
+    } catch (error) {
+      this.ctx.logger.warn(`workspace '${id}' stored sessions could not be attached: ${String(error)}`)
+    }
     return entity
+  }
+
+  /**
+   * Attach unowned stored sessions whose cwd names this new workspace's directory, so history copied
+   * with a workspace (for example its `.dshu/sessions` folder) appears as soon as the workspace is added.
+   * @param entity - newly created workspace.
+   * @param canonical - canonical main directory of the new workspace.
+   */
+  private async attachExistingSessions(entity: WorkspaceEntity, canonical: string): Promise<void> {
+    // Only history kept inside the workspace itself (`.dshu/sessions`) follows a newly added workspace;
+    // legacy global-root sessions keep their existing ungrouped behavior.
+    if (!existsSync(join(canonical, '.dshu', 'sessions'))) return
+    const headers = await this.listStoredHeaders()
+    this.indexHeaders(headers)
+    const owned = new Set<SessionId>()
+    for (const other of this.entities.values()) {
+      if (other.id === entity.id) continue
+      for (const sessionId of other.sessionIds) owned.add(sessionId)
+    }
+    const resolved = new Map<string, string | undefined>()
+    const matches: SessionHeader[] = []
+    for (const header of headers) {
+      if (header.cwd === undefined || owned.has(header.id)) continue
+      if (!resolved.has(header.cwd)) resolved.set(header.cwd, await resolveSessionCwd(header.cwd))
+      if (resolved.get(header.cwd) === canonical) matches.push(header)
+    }
+    // compareHeaders sorts newest first; attaching oldest first leaves the newest session first.
+    matches.sort(compareHeaders)
+    for (const header of matches.reverse()) await entity.attachSession(header.id)
   }
 
   private async deleteKnown(id: WorkspaceId): Promise<boolean> {

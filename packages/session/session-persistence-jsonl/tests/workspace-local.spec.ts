@@ -65,6 +65,20 @@ it('stores a workspace session inside the workspace and reads it from an empty g
   expect(await second.sessionPersistence.stat(id)).toBeDefined()
 })
 
+it('remembers local-session workspaces across restarts before the registry exists', async () => {
+  const root = await directory('dshu-ws-index-')
+  const workspace = await directory('dshu-ws-index-folder-')
+  const first = await backend(root, true)
+  const id = await create(first, 'session-remembered', workspace)
+  await first.fiber.dispose()
+
+  // A fresh backend without any workspace registry still lists the workspace-local session.
+  const second = await backend(root, true)
+  expect((await second.sessionPersistence.list()).map(item => item.header.id)).toEqual([id])
+  const reader = await second.sessionPersistence.open(id, 'read')
+  await reader.close()
+})
+
 it('still reads legacy sessions when workspace-local storage is enabled but the workspace is not registered', async () => {
   const root = await directory('dshu-ws-unregistered-')
   const workspace = await directory('dshu-ws-unregistered-folder-')
