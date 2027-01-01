@@ -93,7 +93,7 @@
    链接  /  LINKS
 
    ► 项目主页 / 下载 / 反馈
-     https://github.com/Water-Run/deepseek-harness-uncensored
+     https://github.com/dincenzo2-wq/DHSU
        ├── /releases                         全部版本
        ├── /releases/tag/v{{VERSION}}       本版本页
        └── /issues                           问题反馈

@@ -86,7 +86,7 @@ function fixture(
   const beforeRestart = vi.fn(async () => true)
   const downloadResult = vi.fn()
   const readSource = vi.fn(async () => feedUrl === undefined
-    ? { provider: 'github', owner: 'Water-Run', repo: 'deepseek-harness-uncensored' }
+    ? { provider: 'github', owner: 'dincenzo2-wq', repo: 'DHSU' }
     : { provider: 'generic', url: feedUrl })
   const states: DesktopUpdateState[] = []
   Object.assign(events, {
@@ -404,7 +404,7 @@ it('retires a pending configuration read without another request or error from t
   try {
     await vi.waitFor(() => { expect(f.coordinator.revision).toBe(revision + 1) })
   } finally {
-    configuration.resolve({ provider: 'github', owner: 'Water-Run', repo: 'deepseek-harness-uncensored' })
+    configuration.resolve({ provider: 'github', owner: 'dincenzo2-wq', repo: 'DHSU' })
     await Promise.all([checking, switching])
   }
 
@@ -582,7 +582,7 @@ it('routes public update checks through the selected route and records download 
     return async () => new Response('version: 1.1.0-rc.2\n', { status: 200 })
   })
   const checkForUpdates = vi.fn(async () => {
-    const body = await executor.request({ protocol: 'https:', hostname: 'github.com', path: '/Water-Run/deepseek-harness-uncensored/releases/latest/download/latest.yml' })
+    const body = await executor.request({ protocol: 'https:', hostname: 'github.com', path: '/dincenzo2-wq/DHSU/releases/latest/download/latest.yml' })
     expect(body).toContain('1.1.0-rc.2')
     return { isUpdateAvailable: true, updateInfo: { version: '1.1.0-rc.2', files: [] } }
   })
@@ -607,7 +607,7 @@ it('routes public update checks through the selected route and records download 
     undefined,
     'latest',
     undefined,
-    async () => ({ provider: 'github', owner: 'Water-Run', repo: 'deepseek-harness-uncensored' }),
+    async () => ({ provider: 'github', owner: 'dincenzo2-wq', repo: 'DHSU' }),
     undefined,
     undefined,
     openRoute,
@@ -659,7 +659,7 @@ it.each(['deb', 'rpm'] as const)('verifies pending Linux %s SHA-512 before quitA
         undefined,
         'latest',
         undefined,
-        async () => ({ provider: 'github', owner: 'Water-Run', repo: 'deepseek-harness-uncensored' }),
+        async () => ({ provider: 'github', owner: 'dincenzo2-wq', repo: 'DHSU' }),
       )
       coordinators.push(coordinator)
       return { coordinator, updater, quitAndInstall }

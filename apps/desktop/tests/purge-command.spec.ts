@@ -39,7 +39,7 @@ it.each(retired)('refuses %s before parsing arguments or consulting deployment c
   expect(outcome.code).toBe(1)
   expect(outcome.stdout).toBe('')
   expect(outcome.stderr).toContain('DSHU does not use the upstream COS uploader.')
-  expect(outcome.stderr).toContain('Water-Run/deepseek-harness-uncensored')
+  expect(outcome.stderr).toContain('dincenzo2-wq/DHSU')
   expect(outcome.stderr).not.toContain('DOWNLOAD_')
   expect(outcome.stderr).not.toContain('fixture-secret-not-for-output')
 })

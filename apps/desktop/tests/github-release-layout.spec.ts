@@ -69,7 +69,7 @@ async function installerFixture() {
   const draft = '## 从旧版升级\r\n\r\n沿用原来的安装格式。  \r\n安装后从「关于」核对版本。'
   await writeFile(join(source, 'release draft.md'), '\uFEFF' + draft + '\r\n')
   await stageGithubRelease(source, out, true, join(source, 'release draft.md'))
-  const base = 'https://github.com/Water-Run/deepseek-harness-uncensored/releases/download/v' + version + '/'
+  const base = 'https://github.com/dincenzo2-wq/DHSU/releases/download/v' + version + '/'
   const assets = [...manifest.artifacts, ...manifest.auxiliary, ...manifest.feeds].map(file => ({
     name: file.name, size: file.bytes, state: 'uploaded', digest: 'sha256:' + file.sha256, browser_download_url: base + file.name,
   }))
@@ -143,8 +143,8 @@ it('reads the latest release metadata and verifies each platform installer from 
     { isUseMultipleRangeRequest: true, executor, platform })
   const resolved = client.resolveFiles(await client.getLatestVersion())
   const index = platform === 'darwin' ? 'latest-mac.yml' : 'latest.yml'
-  const staticUrl = 'github.com/Water-Run/deepseek-harness-uncensored/releases/latest/download/' + index
-  expect(requested).toEqual([staticUrl, 'api.github.com/repos/Water-Run/deepseek-harness-uncensored/releases/latest'])
+  const staticUrl = 'github.com/dincenzo2-wq/DHSU/releases/latest/download/' + index
+  expect(requested).toEqual([staticUrl, 'api.github.com/repos/dincenzo2-wq/DHSU/releases/latest'])
   requested.length = 0
   const reopened = createClient({ provider: 'custom', updateProvider: GithubInstallerProvider }, updater,
     { isUseMultipleRangeRequest: true, executor, platform })
@@ -201,7 +201,7 @@ it('stages ten release files without substituting labels for their names', async
   expect(notes.match(/\/releases\/download\//gu)).toHaveLength(5)
   expect(notes).not.toMatch(/\.zip|\.yml/u)
   expect(notes).not.toContain('应用内检查更新')
-  const base = 'https://github.com/Water-Run/deepseek-harness-uncensored/releases/download/v' + version + '/'
+  const base = 'https://github.com/dincenzo2-wq/DHSU/releases/download/v' + version + '/'
   const assets = [...manifest.artifacts, ...manifest.auxiliary, ...manifest.feeds].map(file => ({
     name: file.name, size: file.bytes, state: 'uploaded', digest: 'sha256:' + file.sha256, browser_download_url: base + file.name,
   }))
@@ -226,7 +226,7 @@ it('publishes an Android package with its own checksum entry and leaves desktop 
   const receipts = JSON.parse(/^<!-- dshu-installers-v1 (.+) -->$/mu.exec(body)![1]!) as { name: string }[]
   expect(receipts).toContainEqual({ name: apk.name, size: apk.bytes, sha256: apk.sha256,
     sha512: createHash('sha512').update('android package').digest('base64') })
-  const base = 'https://github.com/Water-Run/deepseek-harness-uncensored/releases/download/v' + version + '/'
+  const base = 'https://github.com/dincenzo2-wq/DHSU/releases/download/v' + version + '/'
   const release = { tag_name: 'v' + version, published_at: '2026-11-24T00:00:00Z', draft: false, prerelease: false, body,
     assets: [...manifest.artifacts, ...manifest.auxiliary, ...manifest.feeds].map(file => ({
       name: file.name, size: file.bytes, state: 'uploaded', digest: 'sha256:' + file.sha256, browser_download_url: base + file.name,
@@ -335,7 +335,7 @@ it('resolves each published installer from its public channel', async () => {
     if (address === null || typeof address === 'string') throw new Error('Missing release fixture port')
     const readAsset = async (url: URL) => {
       expect(url.origin).toBe('https://github.com')
-      const path = url.pathname.slice('/Water-Run/deepseek-harness-uncensored'.length)
+      const path = url.pathname.slice('/dincenzo2-wq/DHSU'.length)
       const response = await fetch(new URL(path, `http://127.0.0.1:${address.port}`))
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       return response
@@ -346,7 +346,7 @@ it('resolves each published installer from its public channel', async () => {
       process.env.TEST_UPDATER_ARCH = arch
       const { channel: packagedChannel, publicUrl: base } = uncensoredUpdateConfig(platform, arch)
       expect(packagedChannel).toBe('latest')
-      expect(base).toBe('https://github.com/Water-Run/deepseek-harness-uncensored/releases/latest/download/')
+      expect(base).toBe('https://github.com/dincenzo2-wq/DHSU/releases/latest/download/')
       for (const channel of ['nightly', 'latest']) {
         // Keep the release provider's URL selection and exercise both index and payload requests on loopback.
         const client = Object.create(GenericProvider.prototype) as InstanceType<typeof GenericProvider>
@@ -384,7 +384,7 @@ it('resolves an update from the published feed when the API is rate limited', as
   const feed = {
     version: '2026.12.01.0',
     releaseDate: '2026-12-01T08:00:00.000Z',
-    files: [{ url: 'https://github.com/Water-Run/deepseek-harness-uncensored/releases/download/v2026.12.01.0/DSHU-2026.12.01.0-win-x64.exe', sha512, size: 1024 }],
+    files: [{ url: 'https://github.com/dincenzo2-wq/DHSU/releases/download/v2026.12.01.0/DSHU-2026.12.01.0-win-x64.exe', sha512, size: 1024 }],
   }
   const info = feedUpdateInfo(feed, '2026.11.30.0', 'win32', 'x64')
   expect(info?.version).toBe('2026.1201.0')
@@ -402,7 +402,7 @@ it('resolves the actual staged indexes and keeps both Linux x64 packages', async
   ] as const) {
     const document = yaml.load(await readFile(join(out, 'updates', index), 'utf8'))
     const info = feedUpdateInfo(document, '2026.1123.0', platform, arch)
-    const base = 'https://github.com/Water-Run/deepseek-harness-uncensored/releases/download/v' + version + '/'
+    const base = 'https://github.com/dincenzo2-wq/DHSU/releases/download/v' + version + '/'
     expect(info?.files.map(file => file.url)).toEqual(matrix[index].map(suffix => base + name(suffix)))
   }
 })
@@ -413,7 +413,7 @@ it('rejects foreign hosts, mismatched tags, duplicate files and unrecognized pat
   const read = (files: typeof file[]) => feedUpdateInfo({ version: '2026.1124.0', files }, '2026.1123.0', 'win32', 'x64')
   for (const url of [
     'https://example.org/releases/download/v' + version + '/' + installer,
-    'https://github.com/Water-Run/deepseek-harness-uncensored/releases/download/v2026.11.23.0/' + installer,
+    'https://github.com/dincenzo2-wq/DHSU/releases/download/v2026.11.23.0/' + installer,
     '../' + installer, installer + '?source=other',
   ]) expect(() => read([{ ...file, url }])).toThrow('no matching installer')
   expect(() => read([file, file])).toThrow('unexpected release feed file count')
@@ -422,7 +422,7 @@ it('rejects foreign hosts, mismatched tags, duplicate files and unrecognized pat
 it('reports no update when the feed is not newer than the installed build', () => {
   const feed = {
     version: '2026.11.30.0',
-    files: [{ url: 'https://github.com/Water-Run/deepseek-harness-uncensored/releases/download/v2026.11.30.0/DSHU-2026.11.30.0-win-x64.exe', sha512: 'A'.repeat(85) + 'Q==', size: 1024 }],
+    files: [{ url: 'https://github.com/dincenzo2-wq/DHSU/releases/download/v2026.11.30.0/DSHU-2026.11.30.0-win-x64.exe', sha512: 'A'.repeat(85) + 'Q==', size: 1024 }],
   }
   expect(feedUpdateInfo(feed, '2026.11.30.0', 'win32', 'x64')?.files).toEqual([])
 })

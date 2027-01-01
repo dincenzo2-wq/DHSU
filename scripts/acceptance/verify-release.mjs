@@ -7,7 +7,7 @@
  * receipts, index contents, and public file metadata are available.
  *
  * Usage:
- *   node scripts/acceptance/verify-release.mjs --tag v<version> [--from <collected>] [--repo Water-Run/deepseek-harness-uncensored]
+ *   node scripts/acceptance/verify-release.mjs --tag v<version> [--from <collected>] [--repo dincenzo2-wq/DHSU]
  *
  * Environment:
  *   GITHUB_TOKEN  Optional; without it `gh` must be authenticated.
@@ -25,7 +25,7 @@ const { values } = parseArgs({
   options: {
     tag: { type: 'string' },
     from: { type: 'string' },
-    repo: { type: 'string', default: 'Water-Run/deepseek-harness-uncensored' },
+    repo: { type: 'string', default: 'dincenzo2-wq/DHSU' },
   },
 })
 if (values.tag === undefined) throw new Error('usage: node scripts/acceptance/verify-release.mjs --tag v<version>')

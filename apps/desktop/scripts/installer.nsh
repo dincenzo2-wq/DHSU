@@ -3,7 +3,7 @@
 !include "FileFunc.nsh"
 !define INSTALLER_SOURCE_DIR "${__FILEDIR__}\..\installer"
 !define /ifndef INSTALLER_BUILD_DIR "${__FILEDIR__}\..\.desktop-build\targets\win-x64\installer-ui"
-!define DSHU_REPOSITORY_URL "https://github.com/Water-Run/deepseek-harness-uncensored"
+!define DSHU_REPOSITORY_URL "https://github.com/dincenzo2-wq/DHSU"
 
 ManifestDPIAware true
 !ifndef BUILD_UNINSTALLER

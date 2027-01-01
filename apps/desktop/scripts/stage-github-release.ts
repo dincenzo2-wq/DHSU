@@ -64,7 +64,7 @@ export async function stageGithubRelease(from: string, out: string, bridge = tru
       files.set(file.name, { size: file.bytes, sha512: await verifyReleaseFile(dir, file) })
     }
     const tag = 'v' + version.display
-    const base = 'https://github.com/Water-Run/deepseek-harness-uncensored/releases/download/' + tag + '/'
+    const base = 'https://github.com/dincenzo2-wq/DHSU/releases/download/' + tag + '/'
     notes.push('## 安装包', '', '| 系统 | 下载 |', '| --- | --- |')
     for (const [suffix, label] of installers) {
       const filename = name(suffix)

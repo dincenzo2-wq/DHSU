@@ -8,7 +8,7 @@ import type { ReleaseNotice, ReleaseSeverity } from './release-status.ts'
 import { publicContactConfig } from './public-config.ts'
 import css from './AboutDialog.module.css'
 
-const REPOSITORY = 'https://github.com/Water-Run/deepseek-harness-uncensored'
+const REPOSITORY = 'https://github.com/dincenzo2-wq/DHSU'
 const UPSTREAM_REPOSITORY = 'https://github.com/deepseek-ai/deepseek-harness'
 const PURGE_REPOSITORY = process.env.DSH_CLIENT_PURGE_REPO ?? 'https://github.com/kingcharleslzy-ai/dsh-purge'
 const releaseLabels = { major: 'aboutMajor', minor: 'aboutMinor', patch: 'aboutPatch' } as const satisfies Record<ReleaseSeverity, string>

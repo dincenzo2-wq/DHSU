@@ -28,7 +28,7 @@ export interface ReleaseNotice {
 }
 
 const FORK_RELEASE_HOST = 'api.github.com'
-const FORK_RELEASE_PATH = '/repos/Water-Run/deepseek-harness-uncensored/releases'
+const FORK_RELEASE_PATH = '/repos/dincenzo2-wq/DHSU/releases'
 const LATEST = `https://${FORK_RELEASE_HOST}${FORK_RELEASE_PATH}/latest`
 
 /** Releases API for this repository. No other host is an update source. */
@@ -147,14 +147,14 @@ export async function loadForkRelease(
         if (typeof record.tag_name !== 'string' || typeof record.html_url !== 'string' || typeof record.prerelease !== 'boolean') return { phase: 'failed', message: 'invalid-body' }
         const url = new URL(record.html_url)
         if (url.origin !== 'https://github.com' || url.username !== '' || url.password !== ''
-        || !url.pathname.startsWith('/Water-Run/deepseek-harness-uncensored/releases/tag/')) return { phase: 'failed', message: 'invalid-release-link' }
+        || !url.pathname.startsWith('/dincenzo2-wq/DHSU/releases/tag/')) return { phase: 'failed', message: 'invalid-release-link' }
         releases.push({ version: record.tag_name, prerelease: record.prerelease, url: record.html_url })
       }
       if (calendar) {
         const entry = releases[0]
         const version = entry && parseCalendarVersion(entry.version.replace(/^v/u, ''))
         if (!entry || entry.prerelease || !version || entry.version !== 'v' + version.display
-          || entry.url !== 'https://github.com/Water-Run/deepseek-harness-uncensored/releases/tag/' + entry.version) {
+          || entry.url !== 'https://github.com/dincenzo2-wq/DHSU/releases/tag/' + entry.version) {
           return { phase: 'failed', message: 'invalid-release-link' }
         }
         break

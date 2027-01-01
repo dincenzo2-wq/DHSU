@@ -213,7 +213,7 @@ export class DesktopUpdateCenter<
     if (action === 'notes' && version) {
       const tag = parseCalendarVersion(version)
       if (!tag) return false
-      await shell.openExternal('https://github.com/Water-Run/deepseek-harness-uncensored/releases/tag/v' + tag.display)
+      await shell.openExternal('https://github.com/dincenzo2-wq/DHSU/releases/tag/v' + tag.display)
       return true
     }
     if (action === 'pause') { updates.pause(); return true }

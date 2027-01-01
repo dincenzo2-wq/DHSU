@@ -226,7 +226,7 @@ export function apply(ctx: Context): void {
     refreshAccount,
     contactUs(destination = 'issue') {
       if (destination === 'repository') {
-        window.open('https://github.com/Water-Run/deepseek-harness-uncensored', '_blank', 'noopener,noreferrer')
+        window.open('https://github.com/dincenzo2-wq/DHSU', '_blank', 'noopener,noreferrer')
         return
       }
       // Sample the account, build and environment before awaiting native information, so

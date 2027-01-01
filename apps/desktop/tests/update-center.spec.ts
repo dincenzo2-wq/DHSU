@@ -109,7 +109,7 @@ it('requires an explicit action on a ready release and opens only a pinned notes
   const h = setup()
   await h.center.open(false)
   await h.request('notes')
-  expect(openExternal).toHaveBeenCalledWith('https://github.com/Water-Run/deepseek-harness-uncensored/releases/tag/v2026.12.19.0')
+  expect(openExternal).toHaveBeenCalledWith('https://github.com/dincenzo2-wq/DHSU/releases/tag/v2026.12.19.0')
   h.updates.state = { phase: 'verifying', version, percent: 100 }
   expect(await h.request('install')).toBe(false)
   h.updates.state = { phase: 'ready', version }

@@ -10,7 +10,7 @@ import { gt } from 'semver'
 import { z } from 'zod'
 import { GithubCooldown, UpdateCooldownError } from './github-cooldown.ts'
 
-const repository = 'Water-Run/deepseek-harness-uncensored'
+const repository = 'dincenzo2-wq/DHSU'
 // The coordinator creates a provider per check. Only share verified REST fallback responses within one updater.
 const recent = new WeakMap<AppUpdater, { time: number; raw: string }>()
 const releaseSchema = z.object({

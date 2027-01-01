@@ -168,7 +168,7 @@ it('collects one verified file per target under a uniform name', async () => {
   expect(readme).toContain('Get-FileHash -Algorithm SHA256')
   expect(readme).not.toContain('安装包未做代码签名')
   expect(readme).not.toContain('com.apple.quarantine')
-  expect(readme).toContain('https://github.com/Water-Run/deepseek-harness-uncensored')
+  expect(readme).toContain('https://github.com/dincenzo2-wq/DHSU')
   expect(readme).toContain(`/releases/tag/v${VERSION}`)
   expect(readme).toContain('/issues')
   expect(readme).toContain(`DSHU ${VERSION} · abc1234 · GPL-3.0-or-later`)

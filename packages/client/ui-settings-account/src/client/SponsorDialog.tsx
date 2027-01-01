@@ -11,7 +11,7 @@ import {
 } from './sponsor-qr.ts'
 import css from './SponsorDialog.module.css'
 
-const REPOSITORY = 'https://github.com/Water-Run/deepseek-harness-uncensored'
+const REPOSITORY = 'https://github.com/dincenzo2-wq/DHSU'
 
 interface AndroidShareBridge {
   postMessage(message: string): void

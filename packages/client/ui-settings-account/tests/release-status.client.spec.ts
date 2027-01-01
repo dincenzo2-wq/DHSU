@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { checkRelease } from '../src/client/release-check.ts'
 import { assertForkReleaseUrl, classifyReleases, FORK_RELEASES_URL, loadForkRelease } from '../src/client/release-status.ts'
 
-const release = (version: string, prerelease = false) => ({ version, prerelease, url: `https://github.com/Water-Run/deepseek-harness-uncensored/releases/tag/${version}` })
+const release = (version: string, prerelease = false) => ({ version, prerelease, url: `https://github.com/dincenzo2-wq/DHSU/releases/tag/${version}` })
 afterEach(() => { vi.useRealTimers() })
 
 it('rejects official and object-storage update hosts', () => {
@@ -79,9 +79,9 @@ it('never retries a rate-limited request automatically', async () => {
 })
 
 it.each([
-  'http://api.github.com/repos/Water-Run/deepseek-harness-uncensored/releases',
-  'https://api.github.com/repos/Water-Run/deepseek-harness-uncensored/releases-other',
-  'https://user:pass@api.github.com/repos/Water-Run/deepseek-harness-uncensored/releases',
+  'http://api.github.com/repos/dincenzo2-wq/DHSU/releases',
+  'https://api.github.com/repos/dincenzo2-wq/DHSU/releases-other',
+  'https://user:pass@api.github.com/repos/dincenzo2-wq/DHSU/releases',
 ])('rejects a changed API destination %s', (url) => { expect(() => { assertForkReleaseUrl(url) }).toThrow() })
 
 it('validates release links and does not call a truncated release list current', async () => {
@@ -134,7 +134,7 @@ it('checks only the latest stable calendar release and shares active and recent 
   expect(await two).toMatchObject({ phase: 'available', version: '2026.12.22.1' })
   expect(await checkRelease(fetcher, current, opts)).toMatchObject({ phase: 'available' })
   expect(fetcher).toHaveBeenCalledTimes(1)
-  expect(fetcher.mock.calls[0]?.[0]).toBe('https://api.github.com/repos/Water-Run/deepseek-harness-uncensored/releases/latest')
+  expect(fetcher.mock.calls[0]?.[0]).toBe('https://api.github.com/repos/dincenzo2-wq/DHSU/releases/latest')
   await checkRelease(fetcher, current, { ...opts, manual: true })
   expect(fetcher).toHaveBeenCalledTimes(2)
 })
@@ -150,7 +150,7 @@ it.each([403, 429])('retains a %i deadline across reload and uses the archive on
     const current = '2026.12.19.0'
     expect(await checkRelease(fetcher, current, options)).toMatchObject({
       phase: 'available', version: '2026.12.22.0',
-      url: 'https://github.com/Water-Run/deepseek-harness-uncensored/releases/tag/v2026.12.22.0',
+      url: 'https://github.com/dincenzo2-wq/DHSU/releases/tag/v2026.12.22.0',
     })
     expect(await checkRelease(fetcher, current, options)).toMatchObject({ phase: 'available' })
     expect(fetcher).toHaveBeenCalledTimes(2)

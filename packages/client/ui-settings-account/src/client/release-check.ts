@@ -3,8 +3,8 @@ import { parseCalendarVersion } from '@deepseek-ai/dsh-product-version'
 import { classifyReleases, loadForkRelease, type ReleaseNotice } from './release-status.ts'
 
 const RETRY_KEY = 'dshu.update.github.retry'
-const ARCHIVE = 'https://raw.githubusercontent.com/Water-Run/deepseek-harness-uncensored/main/发布稿/README.md'
-const RELEASES = 'https://github.com/Water-Run/deepseek-harness-uncensored/releases'
+const ARCHIVE = 'https://raw.githubusercontent.com/dincenzo2-wq/DHSU/main/发布稿/README.md'
+const RELEASES = 'https://github.com/dincenzo2-wq/DHSU/releases'
 const cancelled: ReleaseNotice = { phase: 'failed', message: 'cancelled' }
 
 interface Flight {

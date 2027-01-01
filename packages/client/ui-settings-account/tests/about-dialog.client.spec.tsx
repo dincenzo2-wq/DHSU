@@ -13,7 +13,7 @@ it.each([en, zh])('retains a rate limit across closing and reopens manual checki
   vi.stubEnv('DSH_CLIENT_FORK_VERSION', '2026.11.16.3')
   const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(null, { status: 429, headers: { 'retry-after': '60' } }))
     .mockResolvedValueOnce(Response.json({ tag_name: 'v2026.11.16.3', prerelease: false,
-      html_url: 'https://github.com/Water-Run/deepseek-harness-uncensored/releases/tag/v2026.11.16.3' }))
+      html_url: 'https://github.com/dincenzo2-wq/DHSU/releases/tag/v2026.11.16.3' }))
   const archive = vi.fn(async () => new Response('not available', { status: 404 }))
   vi.stubGlobal('fetch', (url: string, init: RequestInit) => url.startsWith('https://raw.githubusercontent.com/')
     ? archive() : fetcher(url, init))

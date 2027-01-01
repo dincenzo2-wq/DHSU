@@ -160,7 +160,7 @@ describe('ui-message-feedback browser plugin', () => {
     expect(decoration?.available({ sessionId: sid('s1') })).toBe(true)
     if (decoration?.ui.kind !== 'action') throw new Error('the /feedback decoration is not an action')
     decoration.ui.run({ sessionId: sid('s1') })
-    expect(open).toHaveBeenCalledWith('https://github.com/Water-Run/deepseek-harness-uncensored/issues/new/choose', '_blank', 'noopener,noreferrer')
+    expect(open).toHaveBeenCalledWith('https://github.com/dincenzo2-wq/DHSU/issues/new/choose', '_blank', 'noopener,noreferrer')
     open.mockRestore()
 
     expect(b.dialogEntry()!.inject!(sid('s2')).hooks.dialog.getSnapshot()).toMatchObject({ target: null, toast: 0 })
